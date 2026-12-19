@@ -56,5 +56,5 @@ Docker: `docker compose up -d --build`. Backend code is baked into the image (no
 ## Security notes
 
 - Never commit user data or secrets (`.env*`, `*.sqlite3`, backups, `backend/data/`, `backend/media/`, logs, keys). A pre-commit hook enforces it: enable it once per clone with `git config core.hooksPath .githooks`. Stage files explicitly and never push without the owner's approval.
-- `backend/db.sqlite3` exists in old git history (Nov 2025 commits) and on the remote. Any history rewrite or force-push needs explicit owner approval.
+- History was rewritten on 2026-12-19 to purge `backend/db.sqlite3` and `backend/static/images_data.json` (all branches and tags force-pushed). Never reintroduce them. Any further history rewrite or force-push needs explicit owner approval.
 - Losing `TOTP_ENCRYPTION_KEY` forces `reset_mfa` for every admin. Rotating `JWT_SIGNING_KEY` logs everyone out.
