@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const ImagesManagementPage = () => {
   const [images, setImages] = useState([]);
@@ -26,13 +26,13 @@ const ImagesManagementPage = () => {
       };
 
       // Fetch all galleries
-      const galleriesRes = await fetch(buildApiUrl('/api/galleries/?page_size=all'), { credentials: 'include', headers });
+      const galleriesRes = await apiFetch('/api/galleries/?page_size=all', { credentials: 'include', headers });
       const galleriesData = await galleriesRes.json();
       const galleriesList = galleriesData.results || galleriesData;
       setGalleries(galleriesList);
 
       // Fetch all images
-      const imagesRes = await fetch(buildApiUrl('/api/galleries/images/?page_size=all'), { credentials: 'include', headers });
+      const imagesRes = await apiFetch('/api/galleries/images/?page_size=all', { credentials: 'include', headers });
       const imagesData = await imagesRes.json();
       setImages(imagesData.results || imagesData);
       
@@ -51,7 +51,7 @@ const ImagesManagementPage = () => {
   // Single image delete
   const handleDelete = async (image) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/images/${image.id}/`), {
+      const response = await apiFetch(`/api/galleries/images/${image.id}/`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -71,7 +71,7 @@ const ImagesManagementPage = () => {
     if (!confirm(`Supprimer ${selectedImages.length} images ?`)) return;
 
     try {
-      const response = await fetch(buildApiUrl('/api/galleries/images/bulk_delete/'), {
+      const response = await apiFetch('/api/galleries/images/bulk_delete/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -93,7 +93,7 @@ const ImagesManagementPage = () => {
   // Update single image galleries
   const handleUpdateGalleries = async (imageId, galleryIds) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/images/${imageId}/update_galleries/`), {
+      const response = await apiFetch(`/api/galleries/images/${imageId}/update_galleries/`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -124,7 +124,7 @@ const ImagesManagementPage = () => {
       else if (action === 'add') body.add_galleries = galleryIds;
       else if (action === 'remove') body.remove_galleries = galleryIds;
       
-      const response = await fetch(buildApiUrl('/api/galleries/images/bulk_update_galleries/'), {
+      const response = await apiFetch('/api/galleries/images/bulk_update_galleries/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -575,7 +575,7 @@ const UploadModal = ({ open, galleries, onClose, onUploadComplete }) => {
           selectedGalleryIds.forEach(gid => formData.append('gallery_ids', gid));
         }
 
-        const res = await fetch(buildApiUrl('/api/galleries/images/'), {
+        const res = await apiFetch('/api/galleries/images/', {
           method: 'POST',
           credentials: 'include',
           body: formData,
@@ -586,7 +586,7 @@ const UploadModal = ({ open, galleries, onClose, onUploadComplete }) => {
 
         // Ensure gallery associations are synchronized
         if (!noGallery && selectedGalleryIds.length > 0) {
-          await fetch(buildApiUrl(`/api/galleries/images/${data.id}/update_galleries/`), {
+          await apiFetch(`/api/galleries/images/${data.id}/update_galleries/`, {
             method: 'POST',
             credentials: 'include',
             headers: {

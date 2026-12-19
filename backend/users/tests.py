@@ -90,7 +90,7 @@ class SecurityAndAuthTests(TestCase):
         
         access_cookie = response.cookies['access_token']
         self.assertTrue(access_cookie['httponly'])
-        self.assertEqual(access_cookie['samesite'], 'Lax')
+        self.assertEqual(access_cookie['samesite'], 'Strict')
         self.assertEqual(access_cookie['path'], '/')
         
         refresh_cookie = response.cookies['refresh_token']
@@ -130,7 +130,7 @@ class SecurityAndAuthTests(TestCase):
         self.assertEqual(invite_res.status_code, status.HTTP_403_FORBIDDEN)
         
         # Try managing groups
-        groups_res = client.post('/api/groups/', {'name': 'HackedGroup'})
+        groups_res = client.post('/api/galleries/groups/', {'name': 'HackedGroup'})
         self.assertEqual(groups_res.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_invitation_lifecycle(self):

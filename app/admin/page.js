@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from './AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const AdminDashboardPage = () => {
   const [stats, setStats] = useState({
@@ -26,7 +26,7 @@ const AdminDashboardPage = () => {
       };
 
       // Fetch galleries
-      const galleriesRes = await fetch(buildApiUrl('/api/galleries/'), {
+      const galleriesRes = await apiFetch('/api/galleries/', {
         credentials: 'include',
         headers,
       });
@@ -36,7 +36,7 @@ const AdminDashboardPage = () => {
       // Fetch users (admin only endpoint)
       let usersCount = 0;
       try {
-        const usersRes = await fetch(buildApiUrl('/api/auth/users/'), {
+        const usersRes = await apiFetch('/api/auth/users/', {
           credentials: 'include',
           headers,
         });
@@ -55,7 +55,7 @@ const AdminDashboardPage = () => {
       // Fetch print requests count
       let pendingPrintRequestsCount = 0;
       try {
-        const printRequestsRes = await fetch(buildApiUrl('/api/galleries/print-requests/pending/'), {
+        const printRequestsRes = await apiFetch('/api/galleries/print-requests/pending/', {
           credentials: 'include',
           headers,
         });

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminLayout from '../../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const GALLERY_TYPES = [
   { value: 'BESTOF', label: 'Best Of' },
@@ -53,7 +53,7 @@ const NewGalleryPage = () => {
   useEffect(() => {
     const fetchGroups = async () => {
       try {
-        const response = await fetch(buildApiUrl('/api/galleries/groups/'), {
+        const response = await apiFetch('/api/galleries/groups/', {
           credentials: 'include',
         });
         if (response.ok) {
@@ -140,7 +140,7 @@ const NewGalleryPage = () => {
         data.append('cover_image', coverImage);
       }
 
-      const response = await fetch(buildApiUrl('/api/galleries/'), {
+      const response = await apiFetch('/api/galleries/', {
         method: 'POST',
         credentials: 'include',
         body: data,

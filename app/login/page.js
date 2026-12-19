@@ -18,7 +18,9 @@ function LoginForm() {
   const [error, setError] = useState('');
   
   // Redirect to galleries by default, or to the specified redirect URL
-  const redirectUrl = searchParams.get('redirect') || '/galleries';
+  // Only same-site paths: '//evil.com' or 'https://evil.com' would be an open redirect
+  const requested = searchParams.get('redirect') || '';
+  const redirectUrl = /^\/(?![/\\])/.test(requested) ? requested : '/galleries';
 
   // Redirect if already authenticated (only after auth check is complete)
   useEffect(() => {

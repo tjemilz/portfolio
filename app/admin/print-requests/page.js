@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import AdminLayout from '../AdminLayout';
+import { apiFetch } from '@/app/lib/apiUtils';
 import Image from 'next/image';
 
 const STATUS_COLORS = {
@@ -31,8 +32,7 @@ export default function PrintRequestsPage() {
 
   const fetchRequests = async () => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/`,
+      const response = await apiFetch(`/api/galleries/print-requests/`,
         {
           credentials: 'include',
         }
@@ -50,8 +50,7 @@ export default function PrintRequestsPage() {
 
   const updateStatus = async (requestId, newStatus) => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/${requestId}/`,
+      const response = await apiFetch(`/api/galleries/print-requests/${requestId}/`,
         {
           method: 'PATCH',
           credentials: 'include',
@@ -80,8 +79,7 @@ export default function PrintRequestsPage() {
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/${requestId}/`,
+      const response = await apiFetch(`/api/galleries/print-requests/${requestId}/`,
         {
           method: 'DELETE',
           credentials: 'include',

@@ -5,6 +5,9 @@ Management command to sync galleries from physical folders.
 import os
 from django.core.management.base import BaseCommand
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.files import File
+from galleries.images import generate_variants, validate_image_file
 from galleries.models import Gallery, Image
 
 
@@ -89,49 +92,46 @@ class Command(BaseCommand):
             self.stdout.write(f"  Galerie existante: {name}")
         
         # Get image files
-        valid_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-        image_files = []
-        
-        for filename in os.listdir(folder_path):
-            ext = os.path.splitext(filename)[1].lower()
-            if ext in valid_extensions:
-                image_files.append(filename)
-        
-        image_files.sort()
+        valid_extensions = {'.jpg', '.jpeg', '.png', '.webp'}
+        image_files = sorted(
+            f for f in os.listdir(folder_path)
+            if os.path.splitext(f)[1].lower() in valid_extensions
+        )
         self.stdout.write(f"  Images trouvées: {len(image_files)}")
-        
+
         if dry_run:
             for img in image_files[:5]:
                 self.stdout.write(f"    [DRY RUN] {img}")
             if len(image_files) > 5:
                 self.stdout.write(f"    ... et {len(image_files) - 5} autres")
             return
-        
-        # Sync images
-        existing_images = set(
-            Image.objects.filter(galleries=gallery).values_list('image', flat=True)
-        )
-        
+
         added = 0
         for order, filename in enumerate(image_files):
             relative_path = f"galleries/public/{folder_name}/{filename}"
-            
-            if relative_path not in existing_images:
-                # Check if image already exists (from another gallery)
-                existing_image = Image.objects.filter(image=relative_path).first()
-                if existing_image:
-                    # Just add to this gallery
-                    existing_image.galleries.add(gallery)
-                    existing_image.display_order = order
-                    existing_image.save()
-                else:
-                    # Create new image
-                    image = Image.objects.create(
-                        image=relative_path,
-                        title=os.path.splitext(filename)[0],
-                        display_order=order
-                    )
-                    image.galleries.add(gallery)
-                added += 1
-        
+            existing_image = Image.objects.filter(file=relative_path).first()
+            if existing_image:
+                existing_image.galleries.add(gallery)
+                continue
+            # Same validation as uploads: the file is served from our origin
+            with open(os.path.join(folder_path, filename), 'rb') as fh:
+                try:
+                    _, width, height = validate_image_file(File(fh, name=filename))
+                except ValidationError as e:
+                    self.stdout.write(self.style.WARNING(f"    Ignorée {filename}: {' '.join(e.messages)}"))
+                    continue
+            image = Image.objects.create(
+                file=relative_path,
+                title=os.path.splitext(filename)[0],
+                display_order=order,
+                width=width,
+                height=height,
+            )
+            image.galleries.add(gallery)
+            try:
+                generate_variants(image)
+            except Exception as e:
+                self.stdout.write(self.style.WARNING(f"    Variantes non générées pour {filename}: {e}"))
+            added += 1
+
         self.stdout.write(self.style.SUCCESS(f"  Images ajoutées: {added}"))

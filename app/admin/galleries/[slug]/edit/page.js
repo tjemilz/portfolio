@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import AdminLayout from '../../../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const GALLERY_TYPES = [
   { value: 'BESTOF', label: 'Best Of' },
@@ -59,7 +59,7 @@ const EditGalleryPage = () => {
     const fetchData = async () => {
       try {
         // Fetch gallery
-        const galleryRes = await fetch(buildApiUrl(`/api/galleries/${slug}/`), {
+        const galleryRes = await apiFetch(`/api/galleries/${slug}/`, {
           credentials: 'include',
         });
         
@@ -89,7 +89,7 @@ const EditGalleryPage = () => {
         }
         
         // Fetch user groups
-        const groupsRes = await fetch(buildApiUrl('/api/galleries/groups/'), {
+        const groupsRes = await apiFetch('/api/galleries/groups/', {
           credentials: 'include',
         });
         if (groupsRes.ok) {
@@ -174,7 +174,7 @@ const EditGalleryPage = () => {
         data.append('cover_image', coverImage);
       }
 
-      const response = await fetch(buildApiUrl(`/api/galleries/${slug}/`), {
+      const response = await apiFetch(`/api/galleries/${slug}/`, {
         method: 'PATCH',
         credentials: 'include',
         body: data,

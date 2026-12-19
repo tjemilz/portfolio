@@ -8,14 +8,16 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    
     # User management & authentication
     path('api/auth/', include('users.urls')),
     
     # Galleries, media and access groups
     path('api/', include('galleries.urls')),
 ]
+
+# Django admin stays off in production (reach it through an SSH tunnel if ever needed)
+if settings.DJANGO_ADMIN_ENABLED:
+    urlpatterns.insert(0, path('django-admin/', admin.site.urls))
 
 # Development media serving
 if settings.DEBUG:

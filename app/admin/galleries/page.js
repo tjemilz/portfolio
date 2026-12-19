@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AdminLayout from '../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const GalleriesManagementPage = () => {
   const [galleries, setGalleries] = useState([]);
@@ -19,7 +19,7 @@ const GalleriesManagementPage = () => {
 
   const fetchGalleries = async () => {
     try {
-      const response = await fetch(buildApiUrl('/api/galleries/'), {
+      const response = await apiFetch('/api/galleries/', {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
@@ -42,7 +42,7 @@ const GalleriesManagementPage = () => {
 
   const handleDelete = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -61,7 +61,7 @@ const GalleriesManagementPage = () => {
 
   const handleToggleFeatured = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/toggle_featured/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/toggle_featured/`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -76,7 +76,7 @@ const GalleriesManagementPage = () => {
 
   const handleToggleNavbar = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/toggle_navbar/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/toggle_navbar/`, {
         method: 'POST',
         credentials: 'include',
       });

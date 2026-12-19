@@ -4,6 +4,7 @@ Sends notifications when users login, including IP and client metadata.
 """
 
 import logging
+import threading
 from datetime import datetime
 import requests
 from django.conf import settings
@@ -21,47 +22,41 @@ class NtfyNotificationService:
         self.topic_failed = getattr(settings, 'NTFY_TOPIC_FAILED', 'portfolio-login-failed')
         self.auth_token = getattr(settings, 'NTFY_AUTH_TOKEN', None)
     
+    PRIORITIES = {'min': 1, 'low': 2, 'default': 3, 'high': 4, 'urgent': 5}
+
     def send_notification(self, topic, title, message, priority='default', tags=None):
         """
-        Send a notification via ntfy.
+        Publishes in the background so a slow ntfy server never blocks a login request.
+        JSON publishing is used because HTTP headers cannot carry emoji/UTF-8 titles.
         """
         if not self.enabled:
-            logger.debug(f"Ntfy disabled. Topic: {topic} | Title: {title}")
+            logger.debug("Ntfy disabled. Topic: %s", topic)
             return False
-        
+        payload = {
+            'topic': topic,
+            'title': title,
+            'message': message,
+            'priority': self.PRIORITIES.get(priority, 3),
+            'tags': tags or [],
+        }
+        threading.Thread(target=self._publish, args=(payload,), daemon=True).start()
+        return True
+
+    def _publish(self, payload):
+        headers = {'Authorization': f'Bearer {self.auth_token}'} if self.auth_token else {}
         try:
-            url = f"{self.server_url}/{topic}"
-            headers = {
-                'Title': title,
-                'Priority': priority,
-            }
-            if tags:
-                headers['Tags'] = ','.join(tags)
-            if self.auth_token:
-                headers['Authorization'] = f'Bearer {self.auth_token}'
-            
-            response = requests.post(
-                url,
-                data=message.encode('utf-8'),
-                headers=headers,
-                timeout=5
-            )
-            return response.status_code == 200
-        except Exception as e:
-            logger.warning(f"Ntfy notification failed: {e}")
-            return False
-    
+            response = requests.post(self.server_url.rstrip('/'), json=payload, headers=headers, timeout=5)
+            if response.status_code != 200:
+                logger.warning("Ntfy notification rejected: HTTP %s", response.status_code)
+        except requests.RequestException as e:
+            logger.warning("Ntfy notification failed: %s", e)
+
     def get_client_ip(self, request):
-        """Extract originating client IP from Cloudflare or X-Forwarded-For headers."""
+        """Client IP as resolved by Nginx (X-Real-IP); never trust raw forwarding headers."""
         if not request:
             return 'Unknown'
-        cf_ip = request.META.get('HTTP_CF_CONNECTING_IP')
-        if cf_ip:
-            return cf_ip
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded_for:
-            return x_forwarded_for.split(',')[0].strip()
-        return request.META.get('REMOTE_ADDR', 'Unknown')
+        from core.audit import client_ip
+        return client_ip(request) or 'Unknown'
 
     def get_client_country(self, request):
         if not request:

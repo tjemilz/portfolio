@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const DEFAULT_GROUPS = [
   { name: 'Famille', description: 'Membres de la famille' },
@@ -41,8 +41,8 @@ const GroupsManagementPage = () => {
       };
 
       const [groupsRes, usersRes] = await Promise.all([
-        fetch(buildApiUrl('/api/galleries/groups/'), { credentials: 'include', headers }),
-        fetch(buildApiUrl('/api/auth/users/'), { credentials: 'include', headers }),
+        apiFetch('/api/galleries/groups/', { credentials: 'include', headers }),
+        apiFetch('/api/auth/users/', { credentials: 'include', headers }),
       ]);
 
       if (groupsRes.ok) {
@@ -69,7 +69,7 @@ const GroupsManagementPage = () => {
       for (const group of DEFAULT_GROUPS) {
         const exists = groups.some(g => g.name.toLowerCase() === group.name.toLowerCase());
         if (!exists) {
-          await fetch(buildApiUrl('/api/galleries/groups/'), {
+          await apiFetch('/api/galleries/groups/', {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -94,7 +94,7 @@ const GroupsManagementPage = () => {
     setSaving(true);
     
     try {
-      const response = await fetch(buildApiUrl('/api/galleries/groups/'), {
+      const response = await apiFetch('/api/galleries/groups/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -124,7 +124,7 @@ const GroupsManagementPage = () => {
     setSaving(true);
     
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/groups/${selectedGroup.id}/`), {
+      const response = await apiFetch(`/api/galleries/groups/${selectedGroup.id}/`, {
         method: 'PUT',
         credentials: 'include',
         headers: {
@@ -154,7 +154,7 @@ const GroupsManagementPage = () => {
     setSaving(true);
     
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/groups/${selectedGroup.id}/`), {
+      const response = await apiFetch(`/api/galleries/groups/${selectedGroup.id}/`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -179,7 +179,7 @@ const GroupsManagementPage = () => {
     setSaving(true);
     
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/groups/${selectedGroup.id}/`), {
+      const response = await apiFetch(`/api/galleries/groups/${selectedGroup.id}/`, {
         method: 'PATCH',
         credentials: 'include',
         headers: {

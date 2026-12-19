@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 const PRINT_SIZES = [
   { value: '10x15', label: '10x15 cm', price: 0.50 },
@@ -89,7 +89,7 @@ export default function PrintRequestModal({
         notes: notes,
       };
 
-      const response = await fetch(buildApiUrl('/api/galleries/print-requests/'), {
+      const response = await apiFetch('/api/galleries/print-requests/', {
         method: 'POST',
         credentials: 'include',
         headers: {
