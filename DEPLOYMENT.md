@@ -101,51 +101,16 @@ git clone https://github.com/tjemilz/portfolio.git
 cd portfolio
 ```
 
-### Configurer les variables d'environnement :
+### Configurer les variables d'environnement
+
+Un seul fichier `.env` à la racine (le `backend/.env` n'est plus utilisé en Docker) :
+
 ```bash
-# Copier les fichiers d'exemple
-cp .env.docker.example .env
-cp backend/.env.example backend/.env
-
-# Générer une clé secrète Django sécurisée
-SECRET_KEY=$(openssl rand -base64 50 | tr -dc 'a-zA-Z0-9' | head -c 50)
-echo "Generated SECRET_KEY: $SECRET_KEY"
-
-# Éditer les fichiers .env
+cp .env.example .env && chmod 600 .env
 nano .env
-nano backend/.env
 ```
 
-### Configuration `.env` (racine du projet) :
-```env
-DJANGO_SECRET_KEY=votre-cle-secrete-generee
-BACKEND_ALLOWED_HOSTS=localhost,still24.fr
-CORS_ALLOWED_ORIGINS=https://still24.fr,https://www.still24.fr
-# Use relative URLs for API calls (Nginx will route /api/ to backend)
-# This avoids CORS issues since the frontend domain == API domain
-NEXT_PUBLIC_API_URL=
-NEXT_PUBLIC_MEDIA_URL=/media
-```
-
-### Configuration `backend/.env` :
-```env
-DEBUG=False
-SECRET_KEY=votre-cle-secrete-generee
-ALLOWED_HOSTS=localhost,still24.fr
-CORS_ALLOWED_ORIGINS=https://still24.fr,https://www.still24.fr
-JWT_ACCESS_TOKEN_LIFETIME=60
-JWT_REFRESH_TOKEN_LIFETIME=360
-SECURE_SSL_REDIRECT=False
-SESSION_COOKIE_SECURE=False
-CSRF_COOKIE_SECURE=False
-
-# Ntfy Notifications
-NTFY_ENABLED=True
-NTFY_SERVER_URL=https://ntfy.still24.fr
-NTFY_TOPIC_SUCCESS=portfolio-login-success
-NTFY_TOPIC_FAILED=portfolio-login-failed
-NTFY_AUTH_TOKEN=
-```
+Les secrets obligatoires (`SECRET_KEY`, `JWT_SIGNING_KEY`, `TOTP_ENCRYPTION_KEY`, `REVALIDATE_SECRET`), leur génération et les dossiers à créer sont décrits dans `RUN_GUIDE.md` (section 2). Pour une mise à jour depuis la v2, suivez sa section 3.
 
 ---
 
