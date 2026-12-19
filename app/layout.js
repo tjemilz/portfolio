@@ -29,10 +29,6 @@ export const metadata = {
   keywords: ["photographie", "photographe", "street photography", "noir et blanc", "portfolio", "Still24", "Emilien Fourgnier", "photo urbaine", "exploration"],
   authors: [{ name: "Emilien Fourgnier" }],
   creator: "Emilien Fourgnier",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -47,6 +43,7 @@ export const metadata = {
     title: "Still24 - Emilien Fourgnier",
     description: "Portfolio photographique Still24 - Street photography, Noir & Blanc, Exploration urbaine.",
   },
+  // Favicon and Apple icon come from app/icon.svg and app/apple-icon.png
   robots: {
     index: true,
     follow: true,
@@ -57,10 +54,6 @@ export const metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
   },
 };
 
