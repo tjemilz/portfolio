@@ -15,8 +15,8 @@ RUN chmod +x /app/entrypoint.sh
 
 # Non-root user; only media/ and logs/ must be writable at runtime
 RUN adduser --disabled-password --gecos '' --uid 1000 appuser && \
-    mkdir -p /app/media/galleries/images /app/media/variants /app/logs /app/staticfiles && \
-    chown -R appuser:appuser /app/media /app/logs /app/staticfiles
+    mkdir -p /app/data /app/media/galleries/images /app/media/variants /app/logs /app/staticfiles && \
+    chown -R appuser:appuser /app/data /app/media /app/logs /app/staticfiles
 
 USER appuser
 

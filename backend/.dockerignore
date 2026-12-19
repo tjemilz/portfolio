@@ -18,9 +18,11 @@ ENV/
 htmlcov/
 *.cover
 
-# Database
-*.sqlite3
-db.sqlite3
+# Database and backups (must never end up in an image)
+*.sqlite3*
+*.bak*
+data/
+backups/
 
 # Media files (mounted as volume)
 media/
