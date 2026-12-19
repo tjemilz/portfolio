@@ -1,34 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Self-contained server bundle: smaller image, lower memory footprint
+  output: 'standalone',
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
-  // Redirections des anciennes URLs vers les nouvelles galeries
   async redirects() {
     return [
-      {
-        source: '/bw',
-        destination: '/gallery/bw',
-        permanent: true,
-      },
-      {
-        source: '/streets',
-        destination: '/gallery/streets',
-        permanent: true,
-      },
-      {
-        source: '/explore',
-        destination: '/gallery/explore',
-        permanent: true,
-      },
-      {
-        source: '/private-galleries',
-        destination: '/galleries',
-        permanent: false, // Not permanent, might change
-      },
+      { source: '/bw', destination: '/gallery/bw', permanent: true },
+      { source: '/streets', destination: '/gallery/streets', permanent: true },
+      { source: '/explore', destination: '/gallery/explore', permanent: true },
+      { source: '/private-galleries', destination: '/galleries', permanent: false },
     ];
   },
-  // Proxy API requests to Django backend during local development
+  // Local development only: in production Nginx routes /api to Django
   async rewrites() {
     return [
       {
@@ -36,10 +22,6 @@ const nextConfig = {
         destination: `${process.env.INTERNAL_API_URL || 'http://127.0.0.1:8000'}/api/:path*`,
       },
     ];
-  },
-  // Enable experimental features for better performance
-  experimental: {
-    optimizePackageImports: ['@components/galleries'],
   },
 };
 

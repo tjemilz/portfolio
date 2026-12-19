@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 
 /**
- * Next.js Edge Middleware for server-side route protection.
- * Prevents unauthorized clients from accessing administration paths.
+ * Next.js proxy (formerly middleware): UX-only redirect for /admin.
+ * Real authorization is enforced by the Django API.
  */
-export function middleware(request) {
+export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith('/admin')) {

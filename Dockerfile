@@ -1,44 +1,36 @@
-# Use Node.js image
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Build arguments for Next.js public environment variables
-ARG NEXT_PUBLIC_API_URL=https://still24.fr
-ARG NEXT_PUBLIC_MEDIA_URL=https://still24.fr/media
+# NEXT_PUBLIC_* are inlined at build time
+ARG NEXT_PUBLIC_API_URL=
+ARG NEXT_PUBLIC_MEDIA_URL=/media
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL
 
-# Set as environment variables for the build
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL
-
-# Copy package files and install dependencies (cached layer)
 COPY package.json package-lock.json ./
-RUN npm ci --prefer-offline --no-audit
+RUN npm ci --no-audit --no-fund
 
-# Copy only necessary files for build
 COPY app ./app
 COPY public ./public
-COPY jsconfig.json next.config.mjs postcss.config.mjs tailwind.config.js ./
-
-# Build Next.js
+COPY proxy.js jsconfig.json next.config.mjs postcss.config.mjs tailwind.config.js ./
 RUN npm run build
 
-# Production image
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
 
-ENV NODE_ENV=production
+# Standalone output only ships the traced runtime dependencies
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 
-# Copy package files and install production dependencies only
-COPY --from=builder /app/package.json /app/package-lock.json ./
-RUN npm ci --prefer-offline --no-audit --omit=dev
-
-# Copy built app from builder
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.mjs ./
-
+USER node
 EXPOSE 3000
 
-CMD ["npm", "run", "start"]
+CMD ["node", "server.js"]
