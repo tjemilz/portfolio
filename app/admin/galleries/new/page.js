@@ -2,23 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { GALLERY_TYPES } from '@/app/lib/galleryTypes';
 import AdminLayout from '../../AdminLayout';
 import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
-const GALLERY_TYPES = [
-  { value: 'BESTOF', label: 'Best Of' },
-  { value: 'BW', label: 'Noir & Blanc' },
-  { value: 'STREETS', label: 'Street Photography' },
-  { value: 'EXPLORE', label: 'Exploration' },
-  { value: 'PORTRAIT', label: 'Portrait' },
-  { value: 'MARIAGE', label: 'Mariage' },
-  { value: 'BAPTEME', label: 'Baptême' },
-  { value: 'ANNIVERSAIRE', label: 'Anniversaire' },
-  { value: 'FAMILLE', label: 'Famille' },
-  { value: 'PROFESSIONNEL', label: 'Professionnel' },
-  { value: 'EVENEMENT', label: 'Événement' },
-  { value: 'OTHER', label: 'Autre' },
-];
 
 const VISIBILITY_OPTIONS = [
   { value: 'PUBLIC', label: 'Publique', description: 'Visible par tous les visiteurs' },

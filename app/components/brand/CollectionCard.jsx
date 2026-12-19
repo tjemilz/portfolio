@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { coverUrl } from '../../lib/images';
+import { galleryTypeLabel, photoCount } from '../../lib/galleryTypes';
 
 /**
  * Table-of-contents entry for a gallery: 4:5 cover, issue number, serif title.
@@ -8,7 +9,7 @@ import { coverUrl } from '../../lib/images';
 export default function CollectionCard({ gallery, index, priority = false }) {
   const cover = coverUrl(gallery);
   const title = gallery.name || gallery.title;
-  const type = gallery.gallery_type && gallery.gallery_type !== 'OTHER' ? gallery.gallery_type : null;
+  const type = galleryTypeLabel(gallery);
 
   return (
     <Link href={`/gallery/${gallery.slug}`} className="group block">
@@ -30,7 +31,7 @@ export default function CollectionCard({ gallery, index, priority = false }) {
       <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-rule pt-4">
         <span className="label-caps text-graphite">N° {String(index + 1).padStart(2, '0')}</span>
         <span className="label-caps text-graphite">
-          {[type, `${gallery.image_count || 0} photos`].filter(Boolean).join(' · ')}
+          {[type, photoCount(gallery.image_count)].filter(Boolean).join(' · ')}
         </span>
       </div>
       <h3 className="mt-3 font-serif text-2xl leading-tight text-ink">{title}</h3>

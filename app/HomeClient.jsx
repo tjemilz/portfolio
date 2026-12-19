@@ -79,10 +79,10 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
   return (
     <div>
       {/* Hero: one photograph in a paper passe-partout, framed by the logo's corners */}
-      <section className="px-4 pt-24 md:px-10 md:pt-28">
+      <section className="px-6 pt-24 md:px-10 md:pt-28">
         <div className="mx-auto max-w-[1600px]">
           {hero ? (
-            <div className="frame relative h-[calc(100svh-12rem)] min-h-[360px] text-ink [--frame-inset:-12px] [--frame-size:40px] md:[--frame-inset:-18px] md:[--frame-size:56px]">
+            <div className="frame relative h-[70svh] min-h-[360px] md:h-[calc(100svh-12rem)] text-ink [--frame-inset:-12px] [--frame-size:40px] md:[--frame-inset:-18px] md:[--frame-size:56px]">
               <img
                 src={displayUrl(hero)}
                 srcSet={srcSet(hero)}
@@ -90,11 +90,11 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
                 alt={hero.title || "Photographie Still24"}
                 fetchPriority="high"
                 decoding="async"
-                className="fade-in absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
           ) : (
-            <div className="flex h-[calc(100svh-12rem)] min-h-[360px] items-center justify-center bg-rule/40" />
+            <div className="h-[70svh] min-h-[360px] bg-rule/40 md:h-[calc(100svh-12rem)]" />
           )}
 
           <div className="flex flex-col gap-6 py-8 md:flex-row md:items-end md:justify-between md:py-10">

@@ -9,10 +9,16 @@
   --color-rec: #a4031f;
   --color-rec-dark: #85021a;
 
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/*
+  Inline: next/font defines --font-inter / --font-bodoni on <body>, so they must be
+  referenced where used, not resolved on :root (where they do not exist yet).
+*/
+@theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-bodoni), Didot, "Bodoni 72", Georgia, serif;
-
-  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 :root {
@@ -22,11 +28,11 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
+  font-family: var(--font-bodoni), Didot, "Bodoni 72", Georgia, serif;
   font-weight: 500;
   color: var(--color-ink);
   letter-spacing: -0.01em;
@@ -71,7 +77,7 @@ option {
 
 /* Small spaced capitals used for labels, navigation and metadata */
 @utility label-caps {
-  font-family: var(--font-sans);
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.24em;
@@ -93,34 +99,29 @@ option {
   Viewfinder corners (the logo's signature). Two pseudo-elements draw the
   top-right and bottom-left corners, like the logo.
 */
-.frame {
-  position: relative;
-  --frame-size: 28px;
-  --frame-weight: 1px;
-  --frame-inset: 16px;
-  --frame-color: currentColor;
-}
+/* Defaults live in var() fallbacks so [--frame-*:…] utility classes can override them */
+.frame { position: relative; }
 .frame::before, .frame::after {
   content: "";
   position: absolute;
-  width: var(--frame-size);
-  height: var(--frame-size);
-  border: 0 solid var(--frame-color);
+  width: var(--frame-size, 28px);
+  height: var(--frame-size, 28px);
+  border: 0 solid var(--frame-color, currentColor);
   pointer-events: none;
   z-index: 2;
   transition: opacity 0.6s var(--ease-soft), transform 0.6s var(--ease-soft);
 }
 .frame::before {
-  top: var(--frame-inset);
-  right: var(--frame-inset);
-  border-top-width: var(--frame-weight);
-  border-right-width: var(--frame-weight);
+  top: var(--frame-inset, 16px);
+  right: var(--frame-inset, 16px);
+  border-top-width: var(--frame-weight, 1px);
+  border-right-width: var(--frame-weight, 1px);
 }
 .frame::after {
-  bottom: var(--frame-inset);
-  left: var(--frame-inset);
-  border-bottom-width: var(--frame-weight);
-  border-left-width: var(--frame-weight);
+  bottom: var(--frame-inset, 16px);
+  left: var(--frame-inset, 16px);
+  border-bottom-width: var(--frame-weight, 1px);
+  border-left-width: var(--frame-weight, 1px);
 }
 /* Corners hidden until hover, drawing slightly inwards */
 .frame-hover::before, .frame-hover::after { opacity: 0; }

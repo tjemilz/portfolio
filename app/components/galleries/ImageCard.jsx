@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { downloadFile, downloadName, originalUrl, srcSet, thumbUrl } from '../../lib/images';
 
 /**
@@ -20,6 +20,13 @@ function ImageCard({
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const imgRef = useRef(null);
+
+  // Server-rendered images can finish loading before hydration, so onLoad never fires
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setIsLoaded(true);
+  }, []);
 
   const handleDownload = async (e) => {
     e.stopPropagation();
@@ -60,6 +67,7 @@ function ImageCard({
       }}
     >
       <img
+        ref={imgRef}
         src={thumbUrl(image)}
         srcSet={srcSet(image)}
         sizes="(max-width: 640px) 60vw, 40vw"

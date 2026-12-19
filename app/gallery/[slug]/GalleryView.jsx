@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { GalleryGrid } from '../../components/galleries';
-import Label from '../../components/brand/Label';
+import { galleryTypeLabel, photoCount } from '../../lib/galleryTypes';
 
 function formatDate(value) {
   if (!value) return null;
@@ -18,9 +18,9 @@ function formatDate(value) {
  */
 export default function GalleryView({ gallery, slug }) {
   const images = gallery?.images || [];
-  const type = gallery?.gallery_type && gallery.gallery_type !== 'OTHER' ? gallery.gallery_type : 'Collection';
   const meta = [
-    `${images.length} photo${images.length > 1 ? 's' : ''}`,
+    galleryTypeLabel(gallery),
+    photoCount(images.length),
     formatDate(gallery?.event_date),
     gallery?.visibility === 'PRIVATE' ? 'Collection privée' : null,
   ].filter(Boolean);
@@ -30,8 +30,7 @@ export default function GalleryView({ gallery, slug }) {
       <div className="mx-auto max-w-7xl">
         <header className="mx-auto max-w-4xl text-center">
           <Link href="/galleries" className="label-caps link-rule text-graphite hover:text-ink">Collections</Link>
-          <p className="mt-10"><Label>{type}</Label></p>
-          <h1 className="mt-5 font-serif text-5xl leading-[1.05] md:text-7xl lg:text-8xl">{gallery?.name || slug}</h1>
+          <h1 className="mt-8 font-serif text-5xl leading-[1.05] md:text-7xl lg:text-8xl">{gallery?.name || slug}</h1>
           {gallery?.description && (
             <p className="mx-auto mt-8 max-w-2xl font-serif text-xl italic leading-relaxed text-graphite md:text-2xl">
               {gallery.description}
