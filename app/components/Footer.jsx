@@ -12,7 +12,7 @@ const Footer = () => {
   };
   
   return (
-    <footer className="w-full py-12 px-6 bg-space-indigo text-white">
+    <footer className="w-full py-12 px-6 bg-ink text-white">
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Logo & Description */}
@@ -26,7 +26,7 @@ const Footer = () => {
                 className="h-16 w-auto brightness-0 invert"
               />
             </div>
-            <p className="text-slate-grey text-sm leading-relaxed">
+            <p className="text-graphite text-sm leading-relaxed">
               Photographe passionné capturant les moments uniques de la vie à travers un regard artistique.
             </p>
           </div>
@@ -36,17 +36,17 @@ const Footer = () => {
             <h4 className="text-sm font-medium uppercase tracking-wider mb-4 text-white/80">Navigation</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/galleries" className="text-slate-grey hover:text-white transition-colors text-sm">
+                <Link href="/galleries" className="text-graphite hover:text-white transition-colors text-sm">
                   Galeries
                 </Link>
               </li>
               <li>
-                <Link href="/bio" className="text-slate-grey hover:text-white transition-colors text-sm">
+                <Link href="/bio" className="text-graphite hover:text-white transition-colors text-sm">
                   À propos
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="text-slate-grey hover:text-white transition-colors text-sm">
+                <Link href="/login" className="text-graphite hover:text-white transition-colors text-sm">
                   Connexion
                 </Link>
               </li>
@@ -61,7 +61,7 @@ const Footer = () => {
                 href={socialLinks.tiktok} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-slate-grey hover:text-accent transition-colors" 
+                className="text-graphite hover:text-ink transition-colors" 
                 aria-label="TikTok"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,7 +72,7 @@ const Footer = () => {
                 href={socialLinks.linkedin} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-slate-grey hover:text-accent transition-colors" 
+                className="text-graphite hover:text-ink transition-colors" 
                 aria-label="LinkedIn"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -85,7 +85,7 @@ const Footer = () => {
         
         {/* Copyright */}
         <div className="pt-8 border-t border-white/10 text-center">
-          <p className="text-slate-grey text-sm">
+          <p className="text-graphite text-sm">
             &copy; {currentYear} Still24 - Emilien Fourgnier. Tous droits réservés.
           </p>
         </div>

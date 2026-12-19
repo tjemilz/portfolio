@@ -151,7 +151,7 @@ export default function GalleryGrid({
   if (!images || images.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-slate-grey dark:text-slate-grey/80">
+        <p className="text-graphite dark:text-graphite/80">
           Aucune image dans cette galerie
         </p>
       </div>
@@ -162,15 +162,15 @@ export default function GalleryGrid({
     <>
       {/* Selection toolbar */}
       {allowMultiSelect && (
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-grey/20">
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-graphite/20">
           <div className="flex items-center gap-4">
             <button
               onClick={toggleSelectionMode}
               className={`
-                flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all
+                flex items-center gap-2 px-4 py-2 text-sm font-medium transition-all
                 ${isSelectionMode 
-                  ? 'bg-accent text-white' 
-                  : 'bg-slate-grey/10 text-slate-grey hover:bg-gray-200'
+                  ? 'bg-ink text-white' 
+                  : 'bg-graphite/10 text-graphite hover:bg-gray-200'
                 }
               `}
             >
@@ -185,11 +185,11 @@ export default function GalleryGrid({
               <>
                 <button
                   onClick={toggleSelectAll}
-                  className="text-sm text-accent hover:text-accent-hover transition-colors"
+                  className="text-sm text-ink hover:text-graphite transition-colors"
                 >
                   {selectedImages.size === images.length ? 'Tout désélectionner' : 'Tout sélectionner'}
                 </button>
-                <span className="text-sm text-slate-grey">
+                <span className="text-sm text-graphite">
                   {selectedImages.size} image{selectedImages.size > 1 ? 's' : ''} sélectionnée{selectedImages.size > 1 ? 's' : ''}
                 </span>
               </>
@@ -203,11 +203,11 @@ export default function GalleryGrid({
                 onClick={handleDownloadSelected}
                 disabled={isDownloading}
                 className={`
-                  flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-all
+                  flex items-center gap-2 px-5 py-2 text-sm font-medium transition-all
                   ${
                     isDownloading 
-                      ? 'bg-gray-300 text-slate-grey cursor-not-allowed' 
-                      : 'bg-space-indigo text-white hover:bg-shadow-grey'
+                      ? 'bg-gray-300 text-graphite cursor-not-allowed' 
+                      : 'bg-ink text-white hover:bg-ink/85'
                   }
                 `}
               >
@@ -234,7 +234,7 @@ export default function GalleryGrid({
               {isAuthenticated && (
                 <button
                   onClick={handlePrintRequest}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-all bg-accent text-white hover:bg-accent-hover"
+                  className="flex items-center gap-2 px-5 py-2 text-sm font-medium transition-all bg-ink text-white hover:bg-ink/85"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 

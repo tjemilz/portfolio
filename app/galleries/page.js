@@ -15,9 +15,9 @@ function GalleryCard({ gallery, index }) {
       href={`/gallery/${gallery.slug}`}
       className={`group block ${index % 3 === 1 ? 'md:mt-12' : ''}`}
     >
-      <div className="relative overflow-hidden rounded-sm">
+      <div className="relative overflow-hidden ">
         {/* Image de couverture */}
-        <div className={`relative ${index % 2 === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'} bg-slate-grey/10 overflow-hidden`}>
+        <div className={`relative ${index % 2 === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'} bg-graphite/10 overflow-hidden`}>
           {gallery.cover_url ? (
             <Image
               src={coverUrl(gallery)}
@@ -37,7 +37,7 @@ function GalleryCard({ gallery, index }) {
           
           {/* Badge de visibilité */}
           {gallery.visibility === 'PRIVATE' && (
-            <div className="absolute top-4 left-4 bg-accent text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <div className="absolute top-4 left-4 bg-ink text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5">
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
               </svg>
@@ -48,7 +48,7 @@ function GalleryCard({ gallery, index }) {
           {/* Overlay au hover */}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-500 flex items-center justify-center">
             <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-              <span className="bg-white text-space-indigo px-6 py-2.5 rounded-full text-sm font-medium">
+              <span className="bg-white text-ink px-6 py-2.5 rounded-full text-sm font-medium">
                 Découvrir
               </span>
             </div>
@@ -57,15 +57,15 @@ function GalleryCard({ gallery, index }) {
 
         {/* Infos de la galerie */}
         <div className="pt-5 pb-2">
-          <h3 className="font-serif text-xl text-space-indigo group-hover:text-accent transition-colors duration-300">
+          <h3 className="font-serif text-xl text-ink group-hover:text-ink transition-colors duration-300">
             {gallery.name}
           </h3>
           {gallery.description && (
-            <p className="mt-1.5 text-slate-grey text-sm line-clamp-2 font-light">
+            <p className="mt-1.5 text-graphite text-sm line-clamp-2 font-light">
               {gallery.description}
             </p>
           )}
-          <div className="mt-3 flex items-center gap-4 text-xs text-slate-grey">
+          <div className="mt-3 flex items-center gap-4 text-xs text-graphite">
             <span className="flex items-center gap-1">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -73,7 +73,7 @@ function GalleryCard({ gallery, index }) {
               {gallery.image_count || 0} photos
             </span>
             {gallery.gallery_type && gallery.gallery_type !== 'OTHER' && (
-              <span className="text-accent">{gallery.gallery_type}</span>
+              <span className="text-ink">{gallery.gallery_type}</span>
             )}
           </div>
         </div>
@@ -131,18 +131,18 @@ function GalleriesContent() {
   const privateCount = galleries.filter(g => g.visibility === 'PRIVATE').length;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-paper">
       {/* Hero Section */}
       <section className="pt-32 pb-16 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center">
-            <span className="text-accent text-sm tracking-[0.3em] uppercase font-medium">
+            <span className="text-ink text-sm tracking-[0.3em] uppercase font-medium">
               Collections
             </span>
-            <h1 className="mt-4 font-serif text-5xl md:text-7xl lg:text-8xl text-space-indigo">
+            <h1 className="mt-4 font-serif text-5xl md:text-7xl lg:text-8xl text-ink">
               Galeries
             </h1>
-            <p className="mt-6 text-lg md:text-xl text-slate-grey max-w-2xl mx-auto font-light leading-relaxed">
+            <p className="mt-6 text-lg md:text-xl text-graphite max-w-2xl mx-auto font-light leading-relaxed">
               {isAuthenticated 
                 ? `Bienvenue ${user?.first_name || user?.username || 'visiteur'}. Explorez vos galeries exclusives.`
                 : `Découvrez mes collections photographiques à travers différentes séries thématiques.`
@@ -157,8 +157,8 @@ function GalleriesContent() {
                 onClick={() => setFilter('all')}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   filter === 'all'
-                    ? 'bg-space-indigo text-white'
-                    : 'bg-white text-slate-grey hover:bg-slate-grey/10 border border-slate-grey/20'
+                    ? 'bg-ink text-white'
+                    : 'bg-white text-graphite hover:bg-graphite/10 border border-graphite/20'
                 }`}
               >
                 Toutes ({galleries.length})
@@ -167,8 +167,8 @@ function GalleriesContent() {
                 onClick={() => setFilter('public')}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   filter === 'public'
-                    ? 'bg-space-indigo text-white'
-                    : 'bg-white text-slate-grey hover:bg-slate-grey/10 border border-slate-grey/20'
+                    ? 'bg-ink text-white'
+                    : 'bg-white text-graphite hover:bg-graphite/10 border border-graphite/20'
                 }`}
               >
                 Publiques ({publicCount})
@@ -177,8 +177,8 @@ function GalleriesContent() {
                 onClick={() => setFilter('private')}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   filter === 'private'
-                    ? 'bg-accent text-white'
-                    : 'bg-white text-slate-grey hover:bg-slate-grey/10 border border-slate-grey/20'
+                    ? 'bg-ink text-white'
+                    : 'bg-white text-graphite hover:bg-graphite/10 border border-graphite/20'
                 }`}
               >
                 Privées ({privateCount})
@@ -190,7 +190,7 @@ function GalleriesContent() {
 
       {/* Ligne décorative */}
       <div className="max-w-7xl mx-auto px-6">
-        <div className="h-px bg-gradient-to-r from-transparent via-slate-grey/30 to-transparent"></div>
+        <div className="h-px bg-gradient-to-r from-transparent via-graphite/30 to-transparent"></div>
       </div>
 
       {/* Grille de galeries */}
@@ -201,9 +201,9 @@ function GalleriesContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className={`animate-pulse ${i % 3 === 1 ? 'md:mt-12' : ''}`}>
-                  <div className={`${i % 2 === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'} bg-gray-200 rounded-sm`}></div>
-                  <div className="mt-5 h-5 bg-gray-200 rounded w-2/3"></div>
-                  <div className="mt-2 h-4 bg-gray-200 rounded w-1/2"></div>
+                  <div className={`${i % 2 === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'} bg-gray-200 `}></div>
+                  <div className="mt-5 h-5 bg-gray-200 w-2/3"></div>
+                  <div className="mt-2 h-4 bg-gray-200 w-1/2"></div>
                 </div>
               ))}
             </div>
@@ -212,15 +212,15 @@ function GalleriesContent() {
           {/* Message d'erreur */}
           {error && (
             <div className="text-center py-16">
-              <div className="inline-block p-8 bg-white rounded-lg shadow-sm border border-red-100">
+              <div className="inline-block p-8 bg-white shadow-sm border border-red-100">
                 <svg className="w-12 h-12 text-red-400 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <p className="text-space-indigo font-medium">Une erreur est survenue</p>
-                <p className="text-slate-grey text-sm mt-1">{error}</p>
+                <p className="text-ink font-medium">Une erreur est survenue</p>
+                <p className="text-graphite text-sm mt-1">{error}</p>
                 <button 
                   onClick={fetchGalleries}
-                  className="mt-6 px-6 py-2.5 bg-space-indigo text-white rounded-full text-sm hover:bg-shadow-grey transition-colors"
+                  className="mt-6 px-6 py-2.5 bg-ink text-white rounded-full text-sm hover:bg-ink/85 transition-colors"
                 >
                   Réessayer
                 </button>
@@ -240,15 +240,15 @@ function GalleriesContent() {
           {/* Aucune galerie */}
           {!loading && !error && filteredGalleries.length === 0 && (
             <div className="text-center py-24">
-              <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-slate-grey/10 flex items-center justify-center">
+              <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-graphite/10 flex items-center justify-center">
                 <svg className="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
               </div>
-              <h3 className="font-serif text-2xl text-space-indigo mb-3">
+              <h3 className="font-serif text-2xl text-ink mb-3">
                 Aucune galerie disponible
               </h3>
-              <p className="text-slate-grey mb-8 max-w-md mx-auto">
+              <p className="text-graphite mb-8 max-w-md mx-auto">
                 {filter !== 'all' 
                   ? 'Aucune galerie ne correspond à ce filtre.'
                   : 'Il n\'y a pas encore de galeries à afficher.'
@@ -257,7 +257,7 @@ function GalleriesContent() {
               {filter !== 'all' && (
                 <button
                   onClick={() => setFilter('all')}
-                  className="px-8 py-3 bg-space-indigo text-white rounded-full text-sm hover:bg-shadow-grey transition-colors"
+                  className="px-8 py-3 bg-ink text-white rounded-full text-sm hover:bg-ink/85 transition-colors"
                 >
                   Voir toutes les galeries
                 </button>
@@ -269,18 +269,18 @@ function GalleriesContent() {
 
       {/* CTA pour connexion si non authentifié */}
       {!loading && !isAuthenticated && (
-        <section className="py-24 px-6 bg-space-indigo text-white">
+        <section className="py-24 px-6 bg-ink text-white">
           <div className="max-w-4xl mx-auto text-center">
-            <span className="text-accent text-sm tracking-[0.3em] uppercase">Accès exclusif</span>
+            <span className="text-ink text-sm tracking-[0.3em] uppercase">Accès exclusif</span>
             <h2 className="mt-4 font-serif text-3xl md:text-4xl text-white">
               Découvrez les galeries privées
             </h2>
-            <p className="mt-4 text-slate-grey max-w-xl mx-auto">
+            <p className="mt-4 text-graphite max-w-xl mx-auto">
               Connectez-vous pour accéder aux collections exclusives réservées à certains membres.
             </p>
             <Link
               href="/login?redirect=/galleries"
-              className="inline-flex items-center gap-2 mt-8 px-8 py-3 bg-accent text-white rounded-full hover:bg-accent-hover transition-colors"
+              className="inline-flex items-center gap-2 mt-8 px-8 py-3 bg-ink text-white rounded-full hover:bg-ink/85 transition-colors"
             >
               Se connecter
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -297,8 +297,8 @@ function GalleriesContent() {
 export default function GalleriesPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-8 h-8 border-2 border-accent/20 border-t-accent rounded-full animate-spin"></div>
+      <div className="min-h-screen flex items-center justify-center bg-paper">
+        <div className="w-8 h-8 border-2 border-ink/10 border-t-ink rounded-full animate-spin"></div>
       </div>
     }>
       <GalleriesContent />

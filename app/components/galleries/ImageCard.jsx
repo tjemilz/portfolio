@@ -35,8 +35,8 @@ function ImageCard({
 
   if (hasError) {
     return (
-      <div style={{ aspectRatio: ratio }} className="relative w-full bg-slate-grey/10 rounded-sm flex items-center justify-center">
-        <p className="text-sm font-light text-slate-grey p-4">Image non disponible</p>
+      <div style={{ aspectRatio: ratio }} className="relative w-full bg-graphite/10 flex items-center justify-center">
+        <p className="text-sm font-light text-graphite p-4">Image non disponible</p>
       </div>
     );
   }
@@ -45,9 +45,9 @@ function ImageCard({
     <div
       style={{ aspectRatio: ratio }}
       className={`
-        group relative w-full overflow-hidden rounded-sm cursor-pointer bg-slate-grey/10
+        group relative w-full overflow-hidden cursor-pointer bg-graphite/10
         ${isSelectionMode ? 'ring-2 ring-offset-2 transition-all' : ''}
-        ${isSelected ? 'ring-accent' : 'ring-transparent'}
+        ${isSelected ? 'ring-ink' : 'ring-transparent'}
       `}
       onClick={onClick}
       role="button"
@@ -69,7 +69,7 @@ function ImageCard({
           }}
         >
           <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-            isSelected ? 'bg-accent border-accent' : 'bg-white/90 border-slate-grey/50 hover:border-accent'
+            isSelected ? 'bg-ink border-ink' : 'bg-white/90 border-graphite/50 hover:border-ink'
           }`}>
             {isSelected && (
               <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,13 +114,13 @@ function ImageCard({
             title="Télécharger"
             aria-label="Télécharger"
           >
-            <svg className="w-4 h-4 text-space-indigo" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
           </button>
         )}
         <div className="bg-white/95 rounded-full p-2.5 shadow-lg">
-          <svg className="w-4 h-4 text-space-indigo" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
           </svg>
         </div>

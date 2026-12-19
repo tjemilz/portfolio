@@ -34,7 +34,7 @@ export default function UserMenu() {
 
   if (loading) {
     return (
-      <div className="w-8 h-8 rounded-full bg-slate-grey/20 animate-pulse" />
+      <div className="w-8 h-8 rounded-full bg-graphite/20 animate-pulse" />
     );
   }
 
@@ -42,7 +42,7 @@ export default function UserMenu() {
     return (
       <Link 
         href="/login"
-        className="flex items-center gap-2 text-slate-grey hover:text-accent transition-colors"
+        className="flex items-center gap-2 text-graphite hover:text-ink transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -57,9 +57,9 @@ export default function UserMenu() {
       {/* Bouton utilisateur */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-slate-grey hover:text-accent transition-colors focus:outline-none"
+        className="flex items-center gap-2 text-graphite hover:text-ink transition-colors focus:outline-none"
       >
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-medium ${userIsAdmin ? 'bg-accent' : 'bg-space-indigo'}`}>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-medium ${userIsAdmin ? 'bg-ink' : 'bg-ink'}`}>
           {user?.username?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
         </div>
         <span className="hidden sm:inline text-sm font-medium">
@@ -78,13 +78,13 @@ export default function UserMenu() {
 
       {/* Menu déroulant */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-slate-grey/20 py-2 z-50">
+        <div className="absolute right-0 mt-2 w-56 bg-white shadow-lg border border-graphite/20 py-2 z-50">
           {/* En-tête du menu */}
-          <div className="px-4 py-3 border-b border-slate-grey/10">
-            <p className="text-sm font-medium text-space-indigo">{user?.username}</p>
-            <p className="text-xs text-slate-grey">{user?.email}</p>
+          <div className="px-4 py-3 border-b border-graphite/10">
+            <p className="text-sm font-medium text-ink">{user?.username}</p>
+            <p className="text-xs text-graphite">{user?.email}</p>
             {userIsAdmin && (
-              <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-accent/10 text-accent rounded-full">
+              <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-ink/10 text-ink rounded-full">
                 Admin
               </span>
             )}
@@ -95,10 +95,10 @@ export default function UserMenu() {
             {/* Galleries privées */}
             <Link
               href="/galleries?filter=private"
-              className="flex items-center gap-3 px-4 py-2 text-sm text-slate-grey hover:bg-slate-grey/5 transition-colors"
+              className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
               onClick={() => setIsOpen(false)}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-grey/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               Mes galleries privées
@@ -107,8 +107,8 @@ export default function UserMenu() {
             {/* Admin Panel - visible uniquement pour les admins */}
             {userIsAdmin && (
               <>
-                <div className="my-2 border-t border-slate-grey/10" />
-                <p className="px-4 py-1 text-xs font-semibold text-slate-grey/60 uppercase">Administration</p>
+                <div className="my-2 border-t border-graphite/10" />
+                <p className="px-4 py-1 text-xs font-semibold text-graphite/60 uppercase">Administration</p>
                 
                 <button
                   onClick={() => {
@@ -116,9 +116,9 @@ export default function UserMenu() {
                     setIsOpen(false);
                     router.push('/admin');
                   }}
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-slate-grey hover:bg-slate-grey/5 transition-colors w-full text-left"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors w-full text-left"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-grey/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                   </svg>
                   Dashboard
@@ -126,10 +126,10 @@ export default function UserMenu() {
                 
                 <Link
                   href="/admin/galleries"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-slate-grey hover:bg-slate-grey/5 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-grey/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   Gérer les galleries
@@ -137,10 +137,10 @@ export default function UserMenu() {
                 
                 <Link
                   href="/admin/images"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-slate-grey hover:bg-slate-grey/5 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-grey/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                   </svg>
                   Gérer les images
@@ -148,10 +148,10 @@ export default function UserMenu() {
                 
                 <Link
                   href="/admin/users"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-slate-grey hover:bg-slate-grey/5 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-grey/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                   </svg>
                   Gérer les utilisateurs
@@ -161,10 +161,10 @@ export default function UserMenu() {
           </div>
 
           {/* Déconnexion */}
-          <div className="border-t border-slate-grey/10 pt-2">
+          <div className="border-t border-graphite/10 pt-2">
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 w-full px-4 py-2 text-sm text-accent hover:bg-accent/5 transition-colors"
+              className="flex items-center gap-3 w-full px-4 py-2 text-sm text-ink hover:bg-ink/5 transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

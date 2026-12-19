@@ -8,16 +8,16 @@ import { useAuth } from '../../providers/AuthProvider';
 import { RecoveryCodes } from '../../components/auth/MfaFlow';
 
 const inputClass =
-  'w-full px-4 py-2 border border-slate-grey/20 rounded-sm text-space-indigo focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent';
+  'w-full px-4 py-2 border border-graphite/20 text-ink focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink';
 const buttonClass =
-  'px-4 py-2 bg-space-indigo text-white rounded-sm text-sm font-medium hover:bg-shadow-grey disabled:opacity-50';
+  'px-4 py-2 bg-ink text-white text-sm font-medium hover:bg-ink disabled:opacity-50';
 
 function Section({ title, description, children }) {
   return (
-    <section className="bg-white p-6 rounded-sm border border-slate-grey/10 shadow-sm space-y-4">
+    <section className="bg-white p-6 border border-graphite/10 shadow-sm space-y-4">
       <div>
-        <h2 className="font-serif text-xl text-space-indigo">{title}</h2>
-        <p className="text-sm text-slate-grey mt-1">{description}</p>
+        <h2 className="font-serif text-xl text-ink">{title}</h2>
+        <p className="text-sm text-graphite mt-1">{description}</p>
       </div>
       {children}
     </section>
@@ -27,7 +27,7 @@ function Section({ title, description, children }) {
 function Status({ state }) {
   if (!state) return null;
   const color = state.ok ? 'text-green-700 bg-green-50' : 'text-red-600 bg-red-50';
-  return <p role="status" className={`text-sm p-3 rounded-sm ${color}`}>{state.message}</p>;
+  return <p role="status" className={`text-sm p-3 ${color}`}>{state.message}</p>;
 }
 
 function PasswordForm() {
@@ -92,7 +92,7 @@ function RecoveryCodesForm() {
   return (
     <form onSubmit={submit} className="space-y-3 max-w-md">
       {remaining !== null && (
-        <p className={`text-sm ${remaining <= 3 ? 'text-red-600' : 'text-slate-grey'}`}>
+        <p className={`text-sm ${remaining <= 3 ? 'text-red-600' : 'text-graphite'}`}>
           Codes de secours restants : {remaining}
         </p>
       )}
@@ -124,7 +124,7 @@ function LogoutAll() {
   return (
     <div className="space-y-3">
       <Status state={state} />
-      <button type="button" onClick={run} className="px-4 py-2 bg-red-700 text-white rounded-sm text-sm hover:bg-red-800">
+      <button type="button" onClick={run} className="px-4 py-2 bg-red-700 text-white text-sm hover:bg-red-800">
         Déconnecter tous les appareils
       </button>
     </div>
@@ -135,7 +135,7 @@ export default function SecurityPage() {
   return (
     <AdminLayout>
       <div className="max-w-3xl space-y-6">
-        <h1 className="font-serif text-3xl text-space-indigo">Sécurité du compte</h1>
+        <h1 className="font-serif text-3xl text-ink">Sécurité du compte</h1>
         <Section title="Mot de passe" description="Changer le mot de passe ferme les sessions ouvertes sur vos autres appareils.">
           <PasswordForm />
         </Section>

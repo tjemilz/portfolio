@@ -23,10 +23,10 @@ export default function PrivateGallery({ slug }) {
 
   if (state.status === 'loading') {
     return (
-      <div className="min-h-screen bg-background pt-32 px-6">
+      <div className="min-h-screen bg-paper pt-32 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse text-center mb-16">
-            <div className="h-16 w-80 bg-slate-grey/20 rounded mx-auto" />
+            <div className="h-16 w-80 bg-graphite/20 mx-auto" />
           </div>
           <GalleryGridSkeleton count={6} />
         </div>
@@ -36,18 +36,18 @@ export default function PrivateGallery({ slug }) {
 
   if (state.status === 'missing') {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="min-h-screen bg-paper flex items-center justify-center px-6">
         <div className="text-center">
-          <h1 className="font-serif text-3xl text-space-indigo mb-3">Galerie introuvable</h1>
-          <p className="text-slate-grey mb-8">
+          <h1 className="font-serif text-3xl text-ink mb-3">Galerie introuvable</h1>
+          <p className="text-graphite mb-8">
             Cette galerie n&apos;existe pas ou nécessite une connexion avec un compte autorisé.
           </p>
           <div className="flex gap-4 justify-center">
             <Link href={`/login?redirect=/gallery/${encodeURIComponent(slug)}`}
-                  className="px-6 py-2.5 bg-space-indigo text-white rounded-full text-sm hover:bg-shadow-grey">
+                  className="px-6 py-2.5 bg-ink text-white rounded-full text-sm hover:bg-ink/85">
               Se connecter
             </Link>
-            <Link href="/galleries" className="px-6 py-2.5 border border-slate-grey/30 rounded-full text-sm">
+            <Link href="/galleries" className="px-6 py-2.5 border border-graphite/30 rounded-full text-sm">
               Toutes les galeries
             </Link>
           </div>

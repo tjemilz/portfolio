@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import { authApi } from '../../lib/api';
 
 const inputClass =
-  'w-full px-4 py-3 border border-slate-grey/20 rounded-sm text-space-indigo text-center tracking-[0.3em] text-lg focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent';
+  'w-full px-4 py-3 border border-graphite/20 text-ink text-center tracking-[0.3em] text-lg focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink';
 const buttonClass =
-  'w-full py-3 px-4 bg-space-indigo text-white rounded-sm font-medium hover:bg-shadow-grey disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  'w-full py-3 px-4 bg-ink text-white font-medium hover:bg-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 
 function ErrorBox({ message }) {
   if (!message) return null;
   return (
-    <div className="p-4 bg-red-50 border border-red-100 rounded-sm" role="alert">
+    <div className="p-4 bg-red-50 border border-red-100 " role="alert">
       <p className="text-sm text-red-600">{message}</p>
     </div>
   );
@@ -34,17 +34,17 @@ export function RecoveryCodes({ codes, onDone }) {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-slate-grey">
+      <p className="text-sm text-graphite">
         Conservez ces codes dans un endroit sûr (gestionnaire de mots de passe). Chacun permet une seule
         connexion si vous perdez votre téléphone. Ils ne seront plus affichés.
       </p>
-      <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-space-indigo bg-slate-grey/5 p-4 rounded-sm">
+      <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-ink bg-graphite/5 p-4 ">
         {codes.map((code) => <li key={code}>{code}</li>)}
       </ul>
-      <button type="button" onClick={download} className="w-full py-2 border border-slate-grey/30 rounded-sm text-sm">
+      <button type="button" onClick={download} className="w-full py-2 border border-graphite/30 text-sm">
         Télécharger les codes
       </button>
-      <label className="flex items-center gap-2 text-sm text-shadow-grey">
+      <label className="flex items-center gap-2 text-sm text-ink">
         <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
         J&apos;ai enregistré mes codes de secours
       </label>
@@ -108,7 +108,7 @@ export default function MfaFlow({ mode, ticket, onSuccess, onCancel }) {
       <ErrorBox message={error} />
 
       {mode === 'setup' && (
-        <div className="space-y-4 text-sm text-slate-grey">
+        <div className="space-y-4 text-sm text-graphite">
           <p>
             La double authentification est obligatoire pour les administrateurs. Scannez ce QR code avec une
             application d&apos;authentification (Aegis, 2FAS, Google Authenticator…), puis saisissez le code affiché.
@@ -118,17 +118,17 @@ export default function MfaFlow({ mode, ticket, onSuccess, onCancel }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={enrolment.qr} alt="QR code de configuration" width={220} height={220} className="mx-auto" />
               <p className="text-center">
-                Saisie manuelle : <code className="font-mono text-space-indigo break-all">{enrolment.secret}</code>
+                Saisie manuelle : <code className="font-mono text-ink break-all">{enrolment.secret}</code>
               </p>
             </>
           ) : (
-            !error && <div className="mx-auto w-8 h-8 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+            !error && <div className="mx-auto w-8 h-8 border-2 border-ink/10 border-t-ink rounded-full animate-spin" />
           )}
         </div>
       )}
 
       {mode === 'verify' && (
-        <p className="text-sm text-slate-grey">
+        <p className="text-sm text-graphite">
           {useRecovery
             ? 'Saisissez un de vos codes de secours (XXXX-XXXX-XXXX-XXXX).'
             : 'Saisissez le code à 6 chiffres de votre application d\'authentification.'}
@@ -154,12 +154,12 @@ export default function MfaFlow({ mode, ticket, onSuccess, onCancel }) {
       </button>
 
       <div className="flex justify-between text-sm">
-        <button type="button" onClick={onCancel} className="text-slate-grey hover:text-accent">
+        <button type="button" onClick={onCancel} className="text-graphite hover:text-ink">
           Annuler
         </button>
         {mode === 'verify' && (
           <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); }}
-                  className="text-slate-grey hover:text-accent">
+                  className="text-graphite hover:text-ink">
             {useRecovery ? 'Utiliser l\'application' : 'Utiliser un code de secours'}
           </button>
         )}

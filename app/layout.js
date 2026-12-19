@@ -1,14 +1,14 @@
-import { Tinos, Inter } from "next/font/google";
+import { Bodoni_Moda, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { AuthProvider } from "./providers/AuthProvider";
 
-const tinos = Tinos({
+// Variable didone close to the logo's "24": headings only
+const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  variable: "--font-tinos",
+  variable: "--font-bodoni",
   display: "swap",
-  weight: ["400", "700"],
   style: ["normal", "italic"],
 });
 
@@ -67,7 +67,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr">
-      <body className={`${tinos.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}>
+      <body className={`${bodoni.variable} ${inter.variable} font-sans antialiased bg-paper text-ink`}>
         <AuthProvider>
           <div className="flex flex-col min-h-screen">
             <Navbar />

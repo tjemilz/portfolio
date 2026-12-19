@@ -138,18 +138,18 @@ const AdminDashboardPage = () => {
   return (
     <AdminLayout>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-space-indigo">Dashboard</h1>
-        <p className="text-slate-grey mt-1">Bienvenue dans le panel d&apos;administration</p>
+        <h1 className="text-2xl font-bold text-ink">Dashboard</h1>
+        <p className="text-graphite mt-1">Bienvenue dans le panel d&apos;administration</p>
       </div>
 
       {/* Stats Grid */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="bg-white rounded-xl shadow p-6 animate-pulse">
-              <div className="h-10 w-10 bg-slate-grey/20 rounded-lg mb-4"></div>
-              <div className="h-6 bg-slate-grey/20 rounded w-1/2 mb-2"></div>
-              <div className="h-8 bg-slate-grey/20 rounded w-1/3"></div>
+            <div key={i} className="bg-white shadow p-6 animate-pulse">
+              <div className="h-10 w-10 bg-graphite/20 mb-4"></div>
+              <div className="h-6 bg-graphite/20 w-1/2 mb-2"></div>
+              <div className="h-8 bg-graphite/20 w-1/3"></div>
             </div>
           ))}
         </div>
@@ -159,13 +159,13 @@ const AdminDashboardPage = () => {
             <a
               key={card.name}
               href={card.link}
-              className="bg-white rounded-xl shadow hover:shadow-lg transition-shadow p-6 group"
+              className="bg-white shadow hover:shadow-lg transition-shadow p-6 group"
             >
-              <div className={`${card.color} w-12 h-12 rounded-lg flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform`}>
+              <div className={`${card.color} w-12 h-12 flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform`}>
                 {card.icon}
               </div>
-              <p className="text-slate-grey text-sm">{card.name}</p>
-              <p className="text-3xl font-bold text-space-indigo mt-1">{card.value}</p>
+              <p className="text-graphite text-sm">{card.name}</p>
+              <p className="text-3xl font-bold text-ink mt-1">{card.value}</p>
             </a>
           ))}
         </div>
@@ -173,12 +173,12 @@ const AdminDashboardPage = () => {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl shadow p-6">
-          <h2 className="text-lg font-semibold text-space-indigo mb-4">Actions rapides</h2>
+        <div className="bg-white shadow p-6">
+          <h2 className="text-lg font-semibold text-ink mb-4">Actions rapides</h2>
           <div className="space-y-3">
             <a
               href="/admin/galleries"
-              className="flex items-center gap-3 p-3 bg-accent/10 rounded-lg text-accent hover:bg-accent/20 transition-colors"
+              className="flex items-center gap-3 p-3 bg-ink/10 text-ink hover:bg-ink/20 transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -187,7 +187,7 @@ const AdminDashboardPage = () => {
             </a>
             <a
               href="/admin/images"
-              className="flex items-center gap-3 p-3 bg-space-indigo/10 rounded-lg text-space-indigo hover:bg-space-indigo/20 transition-colors"
+              className="flex items-center gap-3 p-3 bg-ink/10 text-ink hover:bg-ink/20 transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -196,7 +196,7 @@ const AdminDashboardPage = () => {
             </a>
             <a
               href="/admin/users"
-              className="flex items-center gap-3 p-3 bg-slate-grey/10 rounded-lg text-slate-grey hover:bg-slate-grey/20 transition-colors"
+              className="flex items-center gap-3 p-3 bg-graphite/10 text-graphite hover:bg-graphite/20 transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -205,7 +205,7 @@ const AdminDashboardPage = () => {
             </a>
             <a
               href="/admin/print-requests"
-              className="flex items-center gap-3 p-3 bg-pink-500/10 rounded-lg text-pink-600 hover:bg-pink-500/20 transition-colors"
+              className="flex items-center gap-3 p-3 bg-pink-500/10 text-pink-600 hover:bg-pink-500/20 transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -215,23 +215,23 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow p-6">
-          <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations système</h2>
+        <div className="bg-white shadow p-6">
+          <h2 className="text-lg font-semibold text-ink mb-4">Informations système</h2>
           <div className="space-y-4">
-            <div className="flex justify-between items-center py-2 border-b border-slate-grey/10">
-              <span className="text-slate-grey">Version de l&apos;application</span>
-              <span className="font-medium text-space-indigo">1.0.0</span>
+            <div className="flex justify-between items-center py-2 border-b border-graphite/10">
+              <span className="text-graphite">Version de l&apos;application</span>
+              <span className="font-medium text-ink">1.0.0</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-grey/10">
-              <span className="text-slate-grey">Backend</span>
-              <span className="font-medium text-space-indigo">Django 5.2.8</span>
+            <div className="flex justify-between items-center py-2 border-b border-graphite/10">
+              <span className="text-graphite">Backend</span>
+              <span className="font-medium text-ink">Django 5.2.8</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-slate-grey/10">
-              <span className="text-slate-grey">Frontend</span>
-              <span className="font-medium text-space-indigo">Next.js 15</span>
+            <div className="flex justify-between items-center py-2 border-b border-graphite/10">
+              <span className="text-graphite">Frontend</span>
+              <span className="font-medium text-ink">Next.js 15</span>
             </div>
             <div className="flex justify-between items-center py-2">
-              <span className="text-slate-grey">API Status</span>
+              <span className="text-graphite">API Status</span>
               <span className="inline-flex items-center gap-1 text-green-600">
                 <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                 En ligne

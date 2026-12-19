@@ -14,7 +14,7 @@ RUN npm ci --no-audit --no-fund
 
 COPY app ./app
 COPY public ./public
-COPY proxy.js jsconfig.json next.config.mjs postcss.config.mjs tailwind.config.js ./
+COPY proxy.js jsconfig.json next.config.mjs postcss.config.mjs ./
 RUN npm run build
 
 FROM node:24-alpine

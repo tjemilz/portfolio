@@ -99,7 +99,7 @@ export default function PrintRequestsPage() {
     return (
       <AdminLayout>
         <div className="flex justify-center items-center h-64">
-          <div className="w-12 h-12 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+          <div className="w-12 h-12 border-2 border-ink border-t-transparent rounded-full animate-spin" />
         </div>
       </AdminLayout>
     );
@@ -109,23 +109,23 @@ export default function PrintRequestsPage() {
     <AdminLayout>
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-serif font-bold text-space-indigo">
+          <h1 className="text-3xl font-serif font-bold text-ink">
             Demandes d&apos;impression
           </h1>
           
           <div className="flex gap-2">
             <button
               onClick={() => setFilter('all')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === 'all' ? 'bg-accent text-white' : 'bg-gray-100 text-slate-grey hover:bg-gray-200'
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                filter === 'all' ? 'bg-ink text-white' : 'bg-gray-100 text-graphite hover:bg-gray-200'
               }`}
             >
               Toutes ({requests.length})
             </button>
             <button
               onClick={() => setFilter('PENDING')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === 'PENDING' ? 'bg-accent text-white' : 'bg-gray-100 text-slate-grey hover:bg-gray-200'
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                filter === 'PENDING' ? 'bg-ink text-white' : 'bg-gray-100 text-graphite hover:bg-gray-200'
               }`}
             >
               En attente ({requests.filter(r => r.status === 'PENDING').length})
@@ -137,24 +137,24 @@ export default function PrintRequestsPage() {
           {/* Liste des demandes */}
           <div className="space-y-4">
             {filteredRequests.length === 0 ? (
-              <div className="bg-white rounded-lg shadow-md p-8 text-center">
-                <p className="text-slate-grey">Aucune demande trouvée</p>
+              <div className="bg-white shadow-md p-8 text-center">
+                <p className="text-graphite">Aucune demande trouvée</p>
               </div>
             ) : (
               filteredRequests.map((request) => (
                 <div
                   key={request.id}
                   onClick={() => setSelectedRequest(request)}
-                  className={`bg-white rounded-lg shadow-md p-6 cursor-pointer transition-all hover:shadow-lg ${
-                    selectedRequest?.id === request.id ? 'ring-2 ring-accent' : ''
+                  className={`bg-white shadow-md p-6 cursor-pointer transition-all hover:shadow-lg ${
+                    selectedRequest?.id === request.id ? 'ring-2 ring-ink' : ''
                   }`}
                 >
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <h3 className="text-lg font-semibold text-space-indigo">
+                      <h3 className="text-lg font-semibold text-ink">
                         Demande #{request.id}
                       </h3>
-                      <p className="text-sm text-slate-grey">
+                      <p className="text-sm text-graphite">
                         {request.user_username} ({request.user_email})
                       </p>
                     </div>
@@ -165,15 +165,15 @@ export default function PrintRequestsPage() {
 
                   <div className="grid grid-cols-3 gap-4 text-sm mb-3">
                     <div>
-                      <p className="text-slate-grey">Articles</p>
+                      <p className="text-graphite">Articles</p>
                       <p className="font-semibold">{request.total_items}</p>
                     </div>
                     <div>
-                      <p className="text-slate-grey">Total estimé</p>
-                      <p className="font-semibold text-accent">{parseFloat(request.estimated_total || 0).toFixed(2)} €</p>
+                      <p className="text-graphite">Total estimé</p>
+                      <p className="font-semibold text-ink">{parseFloat(request.estimated_total || 0).toFixed(2)} €</p>
                     </div>
                     <div>
-                      <p className="text-slate-grey">Date</p>
+                      <p className="text-graphite">Date</p>
                       <p className="font-semibold">
                         {new Date(request.created_at).toLocaleDateString('fr-FR')}
                       </p>
@@ -181,8 +181,8 @@ export default function PrintRequestsPage() {
                   </div>
 
                   {request.notes && (
-                    <div className="bg-gray-50 rounded p-3 text-sm">
-                      <p className="text-slate-grey">Notes: {request.notes}</p>
+                    <div className="bg-gray-50 p-3 text-sm">
+                      <p className="text-graphite">Notes: {request.notes}</p>
                     </div>
                   )}
                 </div>
@@ -192,20 +192,20 @@ export default function PrintRequestsPage() {
 
           {/* Détails de la demande */}
           {selectedRequest && (
-            <div className="bg-white rounded-lg shadow-md p-6 sticky top-4">
-              <h2 className="text-xl font-semibold text-space-indigo mb-4">
+            <div className="bg-white shadow-md p-6 sticky top-4">
+              <h2 className="text-xl font-semibold text-ink mb-4">
                 Détails de la demande #{selectedRequest.id}
               </h2>
 
               {/* Changer le statut */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-space-indigo mb-2">
+                <label className="block text-sm font-medium text-ink mb-2">
                   Statut
                 </label>
                 <select
                   value={selectedRequest.status}
                   onChange={(e) => updateStatus(selectedRequest.id, e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 focus:ring-2 focus:ring-ink focus:border-transparent"
                 >
                   <option value="PENDING">En attente</option>
                   <option value="IN_PROGRESS">En cours</option>
@@ -216,44 +216,44 @@ export default function PrintRequestsPage() {
 
               {/* Informations client */}
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-space-indigo mb-2">Client</h3>
+                <h3 className="text-sm font-semibold text-ink mb-2">Client</h3>
                 <p className="text-sm">{selectedRequest.user_username}</p>
-                <p className="text-sm text-slate-grey">{selectedRequest.user_email}</p>
+                <p className="text-sm text-graphite">{selectedRequest.user_email}</p>
               </div>
 
               {/* Articles */}
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-space-indigo mb-3">
+                <h3 className="text-sm font-semibold text-ink mb-3">
                   Articles ({selectedRequest.total_items})
                 </h3>
                 <div className="space-y-3 max-h-96 overflow-y-auto">
                   {selectedRequest.items.map((item) => (
-                    <div key={item.id} className="flex gap-3 p-3 bg-gray-50 rounded-lg">
+                    <div key={item.id} className="flex gap-3 p-3 bg-gray-50 ">
                       <div className="relative w-20 h-20 flex-shrink-0">
                         <Image
                           src={item.image_thumbnail || '/placeholder.jpg'}
                           alt={item.image_title || 'Photo'}
                           fill
                           unoptimized
-                          className="object-cover rounded"
+                          className="object-cover "
                         />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-space-indigo">
+                        <p className="text-sm font-medium text-ink">
                           {item.image_title || 'Sans titre'}
                         </p>
-                        <p className="text-xs text-slate-grey">
+                        <p className="text-xs text-graphite">
                           {item.print_size_display}
                         </p>
                         {item.custom_size && (
-                          <p className="text-xs text-slate-grey italic">
+                          <p className="text-xs text-graphite italic">
                             Format: {item.custom_size}
                           </p>
                         )}
-                        <p className="text-xs text-slate-grey">
+                        <p className="text-xs text-graphite">
                           Quantité: {item.quantity}
                         </p>
-                        <p className="text-sm font-semibold text-accent mt-1">
+                        <p className="text-sm font-semibold text-ink mt-1">
                           {parseFloat(item.estimated_price || 0).toFixed(2)} €
                         </p>
                       </div>
@@ -266,17 +266,17 @@ export default function PrintRequestsPage() {
               <div className="border-t pt-4">
                 <div className="flex justify-between text-lg font-semibold">
                   <span>Total estimé:</span>
-                  <span className="text-accent">{parseFloat(selectedRequest.estimated_total || 0).toFixed(2)} €</span>
+                  <span className="text-ink">{parseFloat(selectedRequest.estimated_total || 0).toFixed(2)} €</span>
                 </div>
               </div>
 
               {/* Notes */}
               {selectedRequest.notes && (
                 <div className="mt-4">
-                  <h3 className="text-sm font-semibold text-space-indigo mb-2">
+                  <h3 className="text-sm font-semibold text-ink mb-2">
                     Notes du client
                   </h3>
-                  <div className="bg-gray-50 rounded p-3 text-sm text-slate-grey">
+                  <div className="bg-gray-50 p-3 text-sm text-graphite">
                     {selectedRequest.notes}
                   </div>
                 </div>
@@ -286,7 +286,7 @@ export default function PrintRequestsPage() {
               <div className="mt-6 pt-4 border-t">
                 <button
                   onClick={() => deleteRequest(selectedRequest.id)}
-                  className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium"
+                  className="w-full px-4 py-2 bg-red-500 text-white hover:bg-red-600 transition-colors font-medium"
                 >
                   Supprimer la demande
                 </button>

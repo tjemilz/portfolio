@@ -134,15 +134,15 @@ export default function PrintRequestModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-grey/20">
-          <h2 className="text-2xl font-serif font-bold text-space-indigo">
+        <div className="flex items-center justify-between p-6 border-b border-graphite/20">
+          <h2 className="text-2xl font-serif font-bold text-ink">
             Demande d&apos;impression
           </h2>
           <button
             onClick={onClose}
-            className="text-slate-grey hover:text-space-indigo transition-colors"
+            className="text-graphite hover:text-ink transition-colors"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -152,7 +152,7 @@ export default function PrintRequestModal({
 
         {/* Success Message */}
         {success && (
-          <div className="mx-6 mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+          <div className="mx-6 mt-6 p-4 bg-green-50 border border-green-200 ">
             <div className="flex items-center gap-2 text-green-800">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -164,7 +164,7 @@ export default function PrintRequestModal({
 
         {/* Error Message */}
         {error && (
-          <div className="mx-6 mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div className="mx-6 mt-6 p-4 bg-red-50 border border-red-200 ">
             <p className="text-red-800 text-sm">{error}</p>
           </div>
         )}
@@ -173,9 +173,9 @@ export default function PrintRequestModal({
         <div className="flex-1 overflow-y-auto p-6">
           <div className="space-y-4">
             {cart.map((item, index) => (
-              <div key={index} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
+              <div key={index} className="flex items-start gap-4 p-4 bg-gray-50 ">
                 {/* Image */}
-                <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+                <div className="relative w-24 h-24 flex-shrink-0 overflow-hidden">
                   <Image
                     src={item.imageData.thumbnail_url || item.imageData.image_url}
                     alt={item.imageData.title || 'Photo'}
@@ -189,13 +189,13 @@ export default function PrintRequestModal({
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* Size selector */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-grey mb-1">
+                    <label className="block text-xs font-medium text-graphite mb-1">
                       Format
                     </label>
                     <select
                       value={item.print_size}
                       onChange={(e) => updateCartItem(index, 'print_size', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                      className="w-full px-3 py-2 text-sm border border-gray-300 focus:ring-2 focus:ring-ink focus:border-transparent"
                     >
                       {PRINT_SIZES.map((size) => (
                         <option key={size.value} value={size.value}>
@@ -208,7 +208,7 @@ export default function PrintRequestModal({
                   {/* Custom size if "other" */}
                   {item.print_size === 'other' && (
                     <div>
-                      <label className="block text-xs font-medium text-slate-grey mb-1">
+                      <label className="block text-xs font-medium text-graphite mb-1">
                         Taille personnalisée
                       </label>
                       <input
@@ -216,14 +216,14 @@ export default function PrintRequestModal({
                         value={item.custom_size}
                         onChange={(e) => updateCartItem(index, 'custom_size', e.target.value)}
                         placeholder="ex: 30x40 cm"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 focus:ring-2 focus:ring-ink focus:border-transparent"
                       />
                     </div>
                   )}
 
                   {/* Quantity */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-grey mb-1">
+                    <label className="block text-xs font-medium text-graphite mb-1">
                       Quantité
                     </label>
                     <input
@@ -231,19 +231,19 @@ export default function PrintRequestModal({
                       min="1"
                       value={item.quantity}
                       onChange={(e) => updateCartItem(index, 'quantity', parseInt(e.target.value) || 1)}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                      className="w-full px-3 py-2 text-sm border border-gray-300 focus:ring-2 focus:ring-ink focus:border-transparent"
                     />
                   </div>
 
                   {/* Price */}
                   <div className="flex items-end">
                     <div className="text-right">
-                      <p className="text-xs text-slate-grey">Prix unitaire</p>
-                      <p className="text-sm font-semibold text-space-indigo">
+                      <p className="text-xs text-graphite">Prix unitaire</p>
+                      <p className="text-sm font-semibold text-ink">
                         {item.unitPrice > 0 ? `${item.unitPrice.toFixed(2)}€` : 'À définir'}
                       </p>
                       {item.quantity > 1 && item.unitPrice > 0 && (
-                        <p className="text-xs text-slate-grey">
+                        <p className="text-xs text-graphite">
                           Total: {(item.unitPrice * item.quantity).toFixed(2)}€
                         </p>
                       )}
@@ -254,7 +254,7 @@ export default function PrintRequestModal({
                 {/* Remove button */}
                 <button
                   onClick={() => removeFromCart(index)}
-                  className="text-slate-grey hover:text-red-500 transition-colors"
+                  className="text-graphite hover:text-red-500 transition-colors"
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -266,7 +266,7 @@ export default function PrintRequestModal({
 
           {/* Notes */}
           <div className="mt-6">
-            <label className="block text-sm font-medium text-space-indigo mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               Notes supplémentaires (optionnel)
             </label>
             <textarea
@@ -274,18 +274,18 @@ export default function PrintRequestModal({
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               placeholder="Précisions, instructions spéciales, questions..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-ink focus:border-transparent resize-none"
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-slate-grey/20 bg-gray-50">
+        <div className="p-6 border-t border-graphite/20 bg-gray-50">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-lg font-semibold text-space-indigo">
+            <span className="text-lg font-semibold text-ink">
               Total estimé
             </span>
-            <span className="text-2xl font-bold text-accent">
+            <span className="text-2xl font-bold text-ink">
               {calculateTotal() > 0 ? `${calculateTotal().toFixed(2)}€` : 'À définir'}
             </span>
           </div>
@@ -294,14 +294,14 @@ export default function PrintRequestModal({
             <button
               onClick={onClose}
               disabled={loading}
-              className="flex-1 px-6 py-3 border border-slate-grey/30 text-slate-grey rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="flex-1 px-6 py-3 border border-graphite/30 text-graphite hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
               Annuler
             </button>
             <button
               onClick={submitRequest}
               disabled={loading || cart.length === 0}
-              className="flex-1 px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+              className="flex-1 px-6 py-3 bg-ink text-white hover:bg-ink/85 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
             >
               {loading ? 'Envoi en cours...' : 'Envoyer la demande'}
             </button>

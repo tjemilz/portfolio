@@ -236,22 +236,22 @@ const GroupsManagementPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-space-indigo">Gestion des groupes</h1>
-          <p className="text-slate-grey mt-1">{groups.length} groupes au total</p>
+          <h1 className="text-2xl font-bold text-ink">Gestion des groupes</h1>
+          <p className="text-graphite mt-1">{groups.length} groupes au total</p>
         </div>
         <div className="flex gap-3">
           {groups.length === 0 && (
             <button
               onClick={handleCreateDefaultGroups}
               disabled={saving}
-              className="px-4 py-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors disabled:opacity-50"
             >
               Créer groupes par défaut
             </button>
           )}
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -263,15 +263,15 @@ const GroupsManagementPage = () => {
 
       {/* Loading */}
       {loading && (
-        <div className="bg-white rounded-xl shadow p-8 text-center">
+        <div className="bg-white shadow p-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="text-slate-grey mt-4">Chargement...</p>
+          <p className="text-graphite mt-4">Chargement...</p>
         </div>
       )}
 
       {/* Error */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600 mb-6">
+        <div className="bg-red-50 border border-red-200 p-4 text-red-600 mb-6">
           {error}
         </div>
       )}
@@ -280,27 +280,27 @@ const GroupsManagementPage = () => {
       {!loading && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {groups.length === 0 ? (
-            <div className="col-span-full bg-white rounded-xl shadow p-8 text-center">
+            <div className="col-span-full bg-white shadow p-8 text-center">
               <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <p className="text-slate-grey mb-4">Aucun groupe créé</p>
+              <p className="text-graphite mb-4">Aucun groupe créé</p>
               <button
                 onClick={handleCreateDefaultGroups}
                 disabled={saving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 Créer les groupes par défaut (Famille, Amis)
               </button>
             </div>
           ) : (
             groups.map((group) => (
-              <div key={group.id} className="bg-white rounded-xl shadow overflow-hidden">
+              <div key={group.id} className="bg-white shadow overflow-hidden">
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-space-indigo">{group.name}</h3>
-                      <p className="text-sm text-slate-grey mt-1">
+                      <h3 className="text-lg font-semibold text-ink">{group.name}</h3>
+                      <p className="text-sm text-graphite mt-1">
                         {group.description || 'Aucune description'}
                       </p>
                     </div>
@@ -311,39 +311,39 @@ const GroupsManagementPage = () => {
 
                   {/* Members preview */}
                   <div className="mb-4">
-                    <p className="text-sm font-medium text-shadow-grey mb-2">Membres :</p>
+                    <p className="text-sm font-medium text-ink mb-2">Membres :</p>
                     {group.members && group.members.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {group.members.slice(0, 5).map((member) => (
                           <span
                             key={member.id}
-                            className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-slate-grey/10 text-shadow-grey"
+                            className="inline-flex items-center px-2 py-1 text-xs bg-graphite/10 text-ink"
                           >
                             {member.first_name || member.username}
                           </span>
                         ))}
                         {group.members.length > 5 && (
-                          <span className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-slate-grey/10 text-slate-grey">
+                          <span className="inline-flex items-center px-2 py-1 text-xs bg-graphite/10 text-graphite">
                             +{group.members.length - 5} autres
                           </span>
                         )}
                       </div>
                     ) : (
-                      <p className="text-sm text-slate-grey italic">Aucun membre</p>
+                      <p className="text-sm text-graphite italic">Aucun membre</p>
                     )}
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2 pt-4 border-t border-slate-grey/10">
+                  <div className="flex gap-2 pt-4 border-t border-graphite/10">
                     <button
                       onClick={() => openMembersModal(group)}
-                      className="flex-1 px-3 py-2 text-sm text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                      className="flex-1 px-3 py-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
                     >
                       Gérer membres
                     </button>
                     <button
                       onClick={() => openEditModal(group)}
-                      className="p-2 text-slate-grey hover:bg-slate-grey/10 rounded-lg transition-colors"
+                      className="p-2 text-graphite hover:bg-graphite/10 transition-colors"
                       title="Modifier"
                     >
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -352,7 +352,7 @@ const GroupsManagementPage = () => {
                     </button>
                     <button
                       onClick={() => openDeleteModal(group)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-red-600 hover:bg-red-50 transition-colors"
                       title="Supprimer"
                     >
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -370,14 +370,14 @@ const GroupsManagementPage = () => {
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-slate-grey/20">
-              <h3 className="text-lg font-semibold text-space-indigo">Nouveau groupe</h3>
+          <div className="bg-white shadow-xl max-w-md w-full">
+            <div className="p-6 border-b border-graphite/20">
+              <h3 className="text-lg font-semibold text-ink">Nouveau groupe</h3>
             </div>
             <form onSubmit={handleCreate}>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Nom du groupe *
                   </label>
                   <input
@@ -385,35 +385,35 @@ const GroupsManagementPage = () => {
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Ex: Famille, Amis..."
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Description
                   </label>
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Description du groupe..."
                   />
                 </div>
               </div>
-              <div className="p-6 border-t border-slate-grey/20 flex gap-3 justify-end">
+              <div className="p-6 border-t border-graphite/20 flex gap-3 justify-end">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   {saving ? 'Création...' : 'Créer'}
                 </button>
@@ -426,14 +426,14 @@ const GroupsManagementPage = () => {
       {/* Edit Modal */}
       {showEditModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-slate-grey/20">
-              <h3 className="text-lg font-semibold text-space-indigo">Modifier le groupe</h3>
+          <div className="bg-white shadow-xl max-w-md w-full">
+            <div className="p-6 border-b border-graphite/20">
+              <h3 className="text-lg font-semibold text-ink">Modifier le groupe</h3>
             </div>
             <form onSubmit={handleEdit}>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Nom du groupe *
                   </label>
                   <input
@@ -441,33 +441,33 @@ const GroupsManagementPage = () => {
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Description
                   </label>
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
               </div>
-              <div className="p-6 border-t border-slate-grey/20 flex gap-3 justify-end">
+              <div className="p-6 border-t border-graphite/20 flex gap-3 justify-end">
                 <button
                   type="button"
                   onClick={() => setShowEditModal(false)}
-                  className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   {saving ? 'Enregistrement...' : 'Enregistrer'}
                 </button>
@@ -480,49 +480,49 @@ const GroupsManagementPage = () => {
       {/* Members Modal */}
       {showMembersModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-slate-grey/20">
-              <h3 className="text-lg font-semibold text-space-indigo">
+          <div className="bg-white shadow-xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-graphite/20">
+              <h3 className="text-lg font-semibold text-ink">
                 Membres de &quot;{selectedGroup?.name}&quot;
               </h3>
-              <p className="text-sm text-slate-grey mt-1">
+              <p className="text-sm text-graphite mt-1">
                 Sélectionnez les utilisateurs à ajouter au groupe
               </p>
             </div>
             <form onSubmit={handleUpdateMembers} className="flex flex-col flex-1 overflow-hidden">
               <div className="p-6 overflow-y-auto flex-1">
                 {users.length === 0 ? (
-                  <p className="text-slate-grey text-center py-4">Aucun utilisateur disponible</p>
+                  <p className="text-graphite text-center py-4">Aucun utilisateur disponible</p>
                 ) : (
                   <div className="space-y-2">
                     {users.map((user) => (
                       <label
                         key={user.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                        className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${
                           formData.member_ids.includes(user.id)
                             ? 'bg-blue-50 border border-blue-200'
-                            : 'bg-slate-grey/5 hover:bg-slate-grey/10 border border-transparent'
+                            : 'bg-graphite/5 hover:bg-graphite/10 border border-transparent'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={formData.member_ids.includes(user.id)}
                           onChange={() => toggleMember(user.id)}
-                          className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                          className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                         />
                         <div className="flex-1">
-                          <p className="font-medium text-space-indigo">
+                          <p className="font-medium text-ink">
                             {user.first_name && user.last_name
                               ? `${user.first_name} ${user.last_name}`
                               : user.username}
                           </p>
-                          <p className="text-sm text-slate-grey">{user.email}</p>
+                          <p className="text-sm text-graphite">{user.email}</p>
                         </div>
                         {user.role && (
-                          <span className={`text-xs px-2 py-1 rounded ${
+                          <span className={`text-xs px-2 py-1 ${
                             user.role === 'admin' ? 'bg-red-100 text-red-700' :
                             user.role === 'editor' ? 'bg-yellow-100 text-yellow-700' :
-                            'bg-slate-grey/10 text-slate-grey'
+                            'bg-graphite/10 text-graphite'
                           }`}>
                             {user.role}
                           </span>
@@ -532,22 +532,22 @@ const GroupsManagementPage = () => {
                   </div>
                 )}
               </div>
-              <div className="p-6 border-t border-slate-grey/20 flex gap-3 justify-between">
-                <span className="text-sm text-slate-grey">
+              <div className="p-6 border-t border-graphite/20 flex gap-3 justify-between">
+                <span className="text-sm text-graphite">
                   {formData.member_ids.length} membre{formData.member_ids.length !== 1 ? 's' : ''} sélectionné{formData.member_ids.length !== 1 ? 's' : ''}
                 </span>
                 <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={() => setShowMembersModal(false)}
-                    className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+                    className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                    className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
                   >
                     {saving ? 'Enregistrement...' : 'Enregistrer'}
                   </button>
@@ -561,25 +561,25 @@ const GroupsManagementPage = () => {
       {/* Delete Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-space-indigo mb-2">
+          <div className="bg-white shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-semibold text-ink mb-2">
               Confirmer la suppression
             </h3>
-            <p className="text-slate-grey mb-6">
+            <p className="text-graphite mb-6">
               Êtes-vous sûr de vouloir supprimer le groupe &quot;{selectedGroup?.name}&quot; ?
               Les membres ne seront pas supprimés, mais ils perdront l&apos;accès aux galeries privées associées à ce groupe.
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+                className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
               >
                 Annuler
               </button>
               <button
                 onClick={handleDelete}
                 disabled={saving}
-                className="px-4 py-2 text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-50"
               >
                 {saving ? 'Suppression...' : 'Supprimer'}
               </button>

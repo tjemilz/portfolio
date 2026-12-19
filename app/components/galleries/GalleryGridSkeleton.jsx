@@ -11,7 +11,7 @@ export default function GalleryGridSkeleton({ count = 9 }) {
         return (
           <div
             key={index}
-            className="relative min-w-0 max-w-full bg-slate-grey/10 rounded-sm overflow-hidden animate-pulse"
+            className="relative min-w-0 max-w-full bg-graphite/10 overflow-hidden animate-pulse"
             style={{ flexGrow: ratio * 100, flexBasis: `calc(var(--row-h) * ${ratio})`, aspectRatio: ratio }}
           />
         );

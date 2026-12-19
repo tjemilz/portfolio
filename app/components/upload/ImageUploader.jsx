@@ -186,15 +186,15 @@ export default function ImageUploader({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
+      <div className="bg-white shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-lg font-semibold text-space-indigo">
+          <h3 className="text-lg font-semibold text-ink">
             Ajouter des images
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-grey hover:text-slate-grey p-1"
+            className="text-graphite hover:text-graphite p-1"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -206,7 +206,7 @@ export default function ImageUploader({
         <div className="flex-1 overflow-auto p-4">
           {/* Results */}
           {results && (
-            <div className={`mb-4 p-4 rounded-lg ${results.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className={`mb-4 p-4 ${results.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
               {results.success ? (
                 <div className="text-green-700">
                   <p className="font-medium">✓ {results.uploaded} image(s) uploadée(s) avec succès</p>
@@ -222,7 +222,7 @@ export default function ImageUploader({
 
           {/* Validation Errors */}
           {errors.length > 0 && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-4 p-4 bg-red-50 border border-red-200 ">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-medium text-red-700 mb-2">Fichiers ignorés :</p>
@@ -250,14 +250,14 @@ export default function ImageUploader({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50"
+            className="border-2 border-dashed border-gray-300 p-8 text-center cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50"
           >
-            <svg className="w-12 h-12 text-slate-grey mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-12 h-12 text-graphite mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <p className="text-slate-grey mb-2">Glissez-déposez vos images ici</p>
-            <p className="text-sm text-slate-grey mb-4">ou cliquez pour parcourir</p>
-            <p className="text-xs text-slate-grey">
+            <p className="text-graphite mb-2">Glissez-déposez vos images ici</p>
+            <p className="text-sm text-graphite mb-4">ou cliquez pour parcourir</p>
+            <p className="text-xs text-graphite">
               Formats : {allowedFormats.join(', ').toUpperCase()} • Max {maxFileSize / (1024 * 1024)}MB par image
             </p>
           </div>
@@ -275,7 +275,7 @@ export default function ImageUploader({
           {files.length > 0 && (
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-shadow-grey">
+                <p className="text-sm font-medium text-ink">
                   {files.length} fichier(s) sélectionné(s)
                 </p>
                 <button
@@ -290,20 +290,20 @@ export default function ImageUploader({
                 {files.map((file) => (
                   <div
                     key={file.id}
-                    className={`flex items-center gap-3 p-2 rounded-lg border ${
+                    className={`flex items-center gap-3 p-2 border ${
                       file.status === 'success' ? 'bg-green-50 border-green-200' :
                       file.status === 'error' ? 'bg-red-50 border-red-200' :
                       file.status === 'uploading' ? 'bg-blue-50 border-blue-200' :
-                      'bg-slate-grey/5 border-slate-grey/20'
+                      'bg-graphite/5 border-graphite/20'
                     }`}
                   >
                     {/* Preview */}
-                    <div className="w-12 h-12 rounded bg-gray-200 overflow-hidden flex-shrink-0">
+                    <div className="w-12 h-12 bg-gray-200 overflow-hidden flex-shrink-0">
                       {file.preview ? (
                         <img src={file.preview} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <svg className="w-6 h-6 text-slate-grey" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-6 h-6 text-graphite" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                         </div>
@@ -312,8 +312,8 @@ export default function ImageUploader({
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-space-indigo truncate">{file.name}</p>
-                      <p className="text-xs text-slate-grey">{formatSize(file.size)}</p>
+                      <p className="text-sm font-medium text-ink truncate">{file.name}</p>
+                      <p className="text-xs text-graphite">{formatSize(file.size)}</p>
                     </div>
 
                     {/* Status */}
@@ -334,7 +334,7 @@ export default function ImageUploader({
                       {file.status === 'pending' && (
                         <button
                           onClick={() => removeFile(file.id)}
-                          className="text-slate-grey hover:text-red-600"
+                          className="text-graphite hover:text-red-600"
                         >
                           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -350,14 +350,14 @@ export default function ImageUploader({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t bg-slate-grey/5">
-          <p className="text-sm text-slate-grey">
+        <div className="flex items-center justify-between p-4 border-t bg-graphite/5">
+          <p className="text-sm text-graphite">
             Galerie : <strong>{gallerySlug}</strong>
           </p>
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
             >
               {results?.success ? 'Fermer' : 'Annuler'}
             </button>
@@ -365,7 +365,7 @@ export default function ImageUploader({
               <button
                 onClick={handleUpload}
                 disabled={files.length === 0 || uploading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {uploading ? (
                   <>

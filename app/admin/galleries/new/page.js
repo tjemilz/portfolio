@@ -161,32 +161,32 @@ const NewGalleryPage = () => {
         <div className="mb-6">
           <button
             onClick={() => router.back()}
-            className="text-slate-grey hover:text-space-indigo flex items-center gap-2 mb-4"
+            className="text-graphite hover:text-ink flex items-center gap-2 mb-4"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             Retour
           </button>
-          <h1 className="text-2xl font-bold text-space-indigo">Nouvelle galerie</h1>
-          <p className="text-slate-grey mt-1">Créez une nouvelle galerie photo</p>
+          <h1 className="text-2xl font-bold text-ink">Nouvelle galerie</h1>
+          <p className="text-graphite mt-1">Créez une nouvelle galerie photo</p>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-red-600">
+          <div className="bg-red-50 border border-red-200 p-4 mb-6 text-red-600">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Info */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations générales</h2>
+          <div className="bg-white shadow p-6">
+            <h2 className="text-lg font-semibold text-ink mb-4">Informations générales</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-shadow-grey mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   Nom de la galerie *
                 </label>
                 <input
@@ -195,13 +195,13 @@ const NewGalleryPage = () => {
                   value={formData.name}
                   onChange={handleNameChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Ex: Mariage Sophie & Thomas"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-shadow-grey mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   Slug (URL)
                 </label>
                 <input
@@ -209,14 +209,14 @@ const NewGalleryPage = () => {
                   name="slug"
                   value={formData.slug}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-grey/5"
+                  className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-graphite/5"
                   placeholder="mariage-sophie-thomas"
                 />
-                <p className="text-xs text-slate-grey mt-1">URL: /gallery/{formData.slug || 'slug'}</p>
+                <p className="text-xs text-graphite mt-1">URL: /gallery/{formData.slug || 'slug'}</p>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-shadow-grey mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   Description
                 </label>
                 <textarea
@@ -224,20 +224,20 @@ const NewGalleryPage = () => {
                   value={formData.description}
                   onChange={handleChange}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Une description de la galerie..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-shadow-grey mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   Type de galerie
                 </label>
                 <select
                   name="gallery_type"
                   value={formData.gallery_type}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   {GALLERY_TYPES.map(type => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -246,7 +246,7 @@ const NewGalleryPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-shadow-grey mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   Ordre d&apos;affichage
                 </label>
                 <input
@@ -255,22 +255,22 @@ const NewGalleryPage = () => {
                   value={formData.display_order}
                   onChange={handleChange}
                   min="0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
             </div>
           </div>
 
           {/* Cover Image */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h2 className="text-lg font-semibold text-space-indigo mb-4">Image de couverture</h2>
+          <div className="bg-white shadow p-6">
+            <h2 className="text-lg font-semibold text-ink mb-4">Image de couverture</h2>
             
             <div className="flex items-start gap-6">
-              <div className="w-40 h-28 bg-slate-grey/10 rounded-lg overflow-hidden flex-shrink-0">
+              <div className="w-40 h-28 bg-graphite/10 overflow-hidden flex-shrink-0">
                 {coverPreview ? (
                   <img src={coverPreview} alt="Cover preview" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-grey">
+                  <div className="w-full h-full flex items-center justify-center text-graphite">
                     <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
@@ -278,7 +278,7 @@ const NewGalleryPage = () => {
                 )}
               </div>
               <div>
-                <label className="inline-flex items-center gap-2 px-4 py-2 bg-slate-grey/10 text-shadow-grey rounded-lg cursor-pointer hover:bg-gray-200 transition-colors">
+                <label className="inline-flex items-center gap-2 px-4 py-2 bg-graphite/10 text-ink cursor-pointer hover:bg-gray-200 transition-colors">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                   </svg>
@@ -290,23 +290,23 @@ const NewGalleryPage = () => {
                     className="hidden"
                   />
                 </label>
-                <p className="text-sm text-slate-grey mt-2">Format recommandé: 16:9, JPG ou PNG</p>
+                <p className="text-sm text-graphite mt-2">Format recommandé: 16:9, JPG ou PNG</p>
               </div>
             </div>
           </div>
 
           {/* Visibility */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h2 className="text-lg font-semibold text-space-indigo mb-4">Visibilité</h2>
+          <div className="bg-white shadow p-6">
+            <h2 className="text-lg font-semibold text-ink mb-4">Visibilité</h2>
             
             <div className="space-y-3">
               {VISIBILITY_OPTIONS.map(option => (
                 <label
                   key={option.value}
-                  className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${
+                  className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${
                     formData.visibility === option.value
                       ? 'border-blue-500 bg-blue-50'
-                      : 'border-slate-grey/20 hover:border-gray-300'
+                      : 'border-graphite/20 hover:border-gray-300'
                   }`}
                 >
                   <input
@@ -318,8 +318,8 @@ const NewGalleryPage = () => {
                     className="mt-1"
                   />
                   <div>
-                    <p className="font-medium text-space-indigo">{option.label}</p>
-                    <p className="text-sm text-slate-grey">{option.description}</p>
+                    <p className="font-medium text-ink">{option.label}</p>
+                    <p className="text-sm text-graphite">{option.description}</p>
                   </div>
                 </label>
               ))}
@@ -328,30 +328,30 @@ const NewGalleryPage = () => {
             {/* Private gallery options */}
             {formData.visibility === 'PRIVATE' && (
               <div className="mt-6 pt-6 border-t">
-                <h3 className="font-medium text-space-indigo mb-3">Groupes autorisés</h3>
+                <h3 className="font-medium text-ink mb-3">Groupes autorisés</h3>
                 {userGroups.length === 0 ? (
-                  <p className="text-sm text-slate-grey">Aucun groupe créé. Créez d&apos;abord des groupes d&apos;utilisateurs.</p>
+                  <p className="text-sm text-graphite">Aucun groupe créé. Créez d&apos;abord des groupes d&apos;utilisateurs.</p>
                 ) : (
                   <div className="space-y-2">
                     {userGroups.map(group => (
                       <label
                         key={group.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer ${
+                        className={`flex items-center gap-3 p-3 border cursor-pointer ${
                           formData.allowed_groups.includes(group.id)
                             ? 'border-purple-500 bg-purple-50'
-                            : 'border-slate-grey/20 hover:border-gray-300'
+                            : 'border-graphite/20 hover:border-gray-300'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={formData.allowed_groups.includes(group.id)}
                           onChange={() => handleGroupToggle(group.id)}
-                          className="w-4 h-4 text-purple-600 rounded"
+                          className="w-4 h-4 text-purple-600 "
                         />
                         <div>
-                          <p className="font-medium text-space-indigo">{group.name}</p>
+                          <p className="font-medium text-ink">{group.name}</p>
                           {group.description && (
-                            <p className="text-xs text-slate-grey">{group.description}</p>
+                            <p className="text-xs text-graphite">{group.description}</p>
                           )}
                         </div>
                       </label>
@@ -364,12 +364,12 @@ const NewGalleryPage = () => {
 
           {/* Event Info (for private galleries) */}
           {formData.visibility === 'PRIVATE' && (
-            <div className="bg-white rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations de l&apos;événement</h2>
+            <div className="bg-white shadow p-6">
+              <h2 className="text-lg font-semibold text-ink mb-4">Informations de l&apos;événement</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Date de l&apos;événement
                   </label>
                   <input
@@ -377,12 +377,12 @@ const NewGalleryPage = () => {
                     name="event_date"
                     value={formData.event_date}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-shadow-grey mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Lieu de l&apos;événement
                   </label>
                   <input
@@ -390,7 +390,7 @@ const NewGalleryPage = () => {
                     name="event_location"
                     value={formData.event_location}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Ex: Paris, France"
                   />
                 </div>
@@ -399,8 +399,8 @@ const NewGalleryPage = () => {
           )}
 
           {/* Options */}
-          <div className="bg-white rounded-xl shadow p-6">
-            <h2 className="text-lg font-semibold text-space-indigo mb-4">Options</h2>
+          <div className="bg-white shadow p-6">
+            <h2 className="text-lg font-semibold text-ink mb-4">Options</h2>
             
             <div className="space-y-4">
               <label className="flex items-center gap-3">
@@ -409,11 +409,11 @@ const NewGalleryPage = () => {
                   name="is_featured"
                   checked={formData.is_featured}
                   onChange={handleChange}
-                  className="w-4 h-4 text-blue-600 rounded"
+                  className="w-4 h-4 text-blue-600 "
                 />
                 <div>
-                  <p className="font-medium text-space-indigo">Galerie mise en avant</p>
-                  <p className="text-sm text-slate-grey">Afficher cette galerie en priorité sur l&apos;accueil</p>
+                  <p className="font-medium text-ink">Galerie mise en avant</p>
+                  <p className="text-sm text-graphite">Afficher cette galerie en priorité sur l&apos;accueil</p>
                 </div>
               </label>
 
@@ -423,11 +423,11 @@ const NewGalleryPage = () => {
                   name="show_in_navbar"
                   checked={formData.show_in_navbar}
                   onChange={handleChange}
-                  className="w-4 h-4 text-blue-600 rounded"
+                  className="w-4 h-4 text-blue-600 "
                 />
                 <div>
-                  <p className="font-medium text-space-indigo">Afficher dans la barre supérieure</p>
-                  <p className="text-sm text-slate-grey">Inclure le lien direct vers cette galerie dans le menu supérieur</p>
+                  <p className="font-medium text-ink">Afficher dans la barre supérieure</p>
+                  <p className="text-sm text-graphite">Inclure le lien direct vers cette galerie dans le menu supérieur</p>
                 </div>
               </label>
 
@@ -437,11 +437,11 @@ const NewGalleryPage = () => {
                   name="allow_download"
                   checked={formData.allow_download}
                   onChange={handleChange}
-                  className="w-4 h-4 text-blue-600 rounded"
+                  className="w-4 h-4 text-blue-600 "
                 />
                 <div>
-                  <p className="font-medium text-space-indigo">Autoriser le téléchargement</p>
-                  <p className="text-sm text-slate-grey">Les visiteurs peuvent télécharger les images</p>
+                  <p className="font-medium text-ink">Autoriser le téléchargement</p>
+                  <p className="text-sm text-graphite">Les visiteurs peuvent télécharger les images</p>
                 </div>
               </label>
             </div>
@@ -452,14 +452,14 @@ const NewGalleryPage = () => {
             <button
               type="button"
               onClick={() => router.back()}
-              className="px-6 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-6 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading || !formData.name}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2 bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               {loading && (
                 <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">

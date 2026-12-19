@@ -148,7 +148,7 @@ const GalleryImagesPage = () => {
   if (error) {
     return (
       <AdminLayout>
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600">
+        <div className="bg-red-50 border border-red-200 p-4 text-red-600">
           {error}
         </div>
       </AdminLayout>
@@ -160,7 +160,7 @@ const GalleryImagesPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 text-sm text-slate-grey mb-2">
+          <div className="flex items-center gap-2 text-sm text-graphite mb-2">
             <Link href="/admin/galleries" className="hover:text-blue-600">
               Galeries
             </Link>
@@ -169,24 +169,24 @@ const GalleryImagesPage = () => {
             <span>/</span>
             <span>Images</span>
           </div>
-          <h1 className="text-2xl font-bold text-space-indigo">
+          <h1 className="text-2xl font-bold text-ink">
             Gérer les images de &quot;{gallery?.name}&quot;
           </h1>
-          <p className="text-slate-grey mt-1">
+          <p className="text-graphite mt-1">
             {galleryImageCount} images sélectionnées sur {allImages.length}
           </p>
         </div>
         <div className="flex gap-3">
           <Link
             href="/admin/galleries"
-            className="px-4 py-2 text-shadow-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+            className="px-4 py-2 text-ink bg-graphite/10 hover:bg-gray-200 transition-colors"
           >
             Retour
           </Link>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer'}
           </button>
@@ -194,10 +194,10 @@ const GalleryImagesPage = () => {
       </div>
 
       {/* Search and Selection */}
-      <div className="bg-white rounded-xl shadow p-4 mb-6">
+      <div className="bg-white shadow p-4 mb-6">
         <div className="flex flex-col sm:flex-row gap-4 items-center">
           <div className="flex-1 relative">
-            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-grey" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-graphite" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -205,19 +205,19 @@ const GalleryImagesPage = () => {
               placeholder="Rechercher une image..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
           <div className="flex gap-2">
             <button
               onClick={selectAll}
-              className="px-4 py-2 text-sm text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+              className="px-4 py-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
             >
               Tout sélectionner
             </button>
             <button
               onClick={deselectAll}
-              className="px-4 py-2 text-sm text-slate-grey bg-slate-grey/10 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 text-sm text-graphite bg-graphite/10 hover:bg-gray-200 transition-colors"
             >
               Tout désélectionner
             </button>
@@ -226,9 +226,9 @@ const GalleryImagesPage = () => {
       </div>
 
       {/* Images Grid */}
-      <div className="bg-white rounded-xl shadow p-6">
+      <div className="bg-white shadow p-6">
         {filteredImages.length === 0 ? (
-          <div className="text-center py-12 text-slate-grey">
+          <div className="text-center py-12 text-graphite">
             Aucune image trouvée
           </div>
         ) : (
@@ -239,13 +239,13 @@ const GalleryImagesPage = () => {
                 <div
                   key={image.id}
                   onClick={() => toggleImage(image.id)}
-                  className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
+                  className={`relative cursor-pointer overflow-hidden border-2 transition-all ${
                     isSelected
                       ? 'border-blue-500 ring-2 ring-blue-200'
                       : 'border-transparent hover:border-gray-300'
                   }`}
                 >
-                  <div className="aspect-square bg-slate-grey/10">
+                  <div className="aspect-square bg-graphite/10">
                     <img
                       src={image.thumbnail_url || image.image_url}
                       alt={image.title || 'Image'}
