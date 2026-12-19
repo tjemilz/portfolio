@@ -7,14 +7,18 @@ from rest_framework import permissions
 
 class IsAdminUser(permissions.BasePermission):
     """
-    Allows access only to authenticated users with ADMIN role or superusers.
+    Admin role (or superuser) AND a session that passed the second factor:
+    a token minted from a password alone (e.g. before a promotion) is refused.
     """
+    message = 'Accès administrateur requis (double authentification).'
+
     def has_permission(self, request, view):
-        return bool(
-            request.user and 
-            request.user.is_authenticated and 
-            request.user.is_admin_user
-        )
+        user = request.user
+        if not (user and user.is_authenticated and user.is_admin_user):
+            return False
+        token = request.auth
+        # request.auth is None only with force_authenticate in tests
+        return token is None or bool(token.get('mfa'))
 
 
 class IsPrivateUser(permissions.BasePermission):

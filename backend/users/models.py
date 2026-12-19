@@ -43,6 +43,13 @@ class CustomUser(AbstractUser):
     invitation_token = models.CharField(max_length=100, blank=True, null=True, db_index=True)
     invitation_sent_at = models.DateTimeField(null=True, blank=True)
     
+    # Two-factor authentication (mandatory for admins). The secret is Fernet-encrypted.
+    totp_secret = models.TextField(blank=True, default='')
+    totp_enabled = models.BooleanField(default=False)
+    totp_last_step = models.BigIntegerField(null=True, blank=True)
+    mfa_failures = models.PositiveSmallIntegerField(default=0)
+    mfa_locked_until = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -67,3 +74,13 @@ class CustomUser(AbstractUser):
     def full_name(self):
         """Returns the formatted full name or fallback to username."""
         return f"{self.first_name} {self.last_name}".strip() or self.username
+
+class RecoveryCode(models.Model):
+    """Single-use MFA recovery code. High-entropy codes, so a SHA-256 digest is enough."""
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='recovery_codes')
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Recovery code for {self.user_id}"

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import AdminLayout from '../../../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const GALLERY_TYPES = [
   { value: 'BESTOF', label: 'Best Of' },
@@ -89,13 +89,7 @@ const EditGalleryPage = () => {
         }
         
         // Fetch user groups
-        const groupsRes = await apiFetch('/api/galleries/groups/', {
-          credentials: 'include',
-        });
-        if (groupsRes.ok) {
-          const groupsData = await groupsRes.json();
-          setUserGroups(groupsData.results || groupsData);
-        }
+        setUserGroups(await fetchAll('/api/galleries/groups/'));
         
         setLoading(false);
       } catch (err) {

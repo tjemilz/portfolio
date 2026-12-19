@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const UsersManagementPage = () => {
   const [users, setUsers] = useState([]);
@@ -30,25 +30,7 @@ const UsersManagementPage = () => {
 
   const fetchUsers = async () => {
     try {
-      const response = await apiFetch('/api/auth/users/', {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          // Endpoint doesn't exist yet, show placeholder
-          setUsers([]);
-          setLoading(false);
-          return;
-        }
-        throw new Error('Erreur lors de la récupération des utilisateurs');
-      }
-
-      const data = await response.json();
-      setUsers(data.results || data);
+      setUsers(await fetchAll('/api/auth/users/'));
       setLoading(false);
     } catch (err) {
       console.error('Erreur:', err);
@@ -69,7 +51,7 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la modification');
+        throw new Error(await errorMessage(response, 'Erreur lors de la modification'));
       }
 
       // Update local state
@@ -77,7 +59,7 @@ const UsersManagementPage = () => {
       setEditModal({ open: false, user: null });
     } catch (err) {
       console.error('Erreur:', err);
-      alert('Erreur lors de la modification du rôle');
+      alert(err.message);
     }
   };
 
@@ -89,14 +71,14 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la suppression');
+        throw new Error(await errorMessage(response, 'Erreur lors de la suppression'));
       }
 
       setUsers(users.filter(u => u.id !== user.id));
       setDeleteModal({ open: false, user: null });
     } catch (err) {
       console.error('Erreur:', err);
-      alert('Erreur lors de la suppression de l\'utilisateur');
+      alert(err.message);
     }
   };
 
@@ -115,8 +97,7 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || data.error || 'Erreur lors de la création');
+        throw new Error(await errorMessage(response, 'Erreur lors de la création'));
       }
 
       const createdUser = await response.json();
@@ -151,13 +132,12 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || data.error || (data.email ? data.email[0] : 'Erreur lors de l\'envoi de l\'invitation'));
+        throw new Error(await errorMessage(response, 'Erreur lors de l\'envoi de l\'invitation'));
       }
 
       const data = await response.json();
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      setGeneratedLink(`${origin}/accept-invitation?token=${data.invitation_token}`);
+      setGeneratedLink(`${origin}/accept-invitation#token=${data.invitation_token}`);
       fetchUsers();
     } catch (err) {
       console.error('Erreur:', err);

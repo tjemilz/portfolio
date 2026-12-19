@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from './AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const AdminDashboardPage = () => {
   const [stats, setStats] = useState({
@@ -26,12 +26,7 @@ const AdminDashboardPage = () => {
       };
 
       // Fetch galleries
-      const galleriesRes = await apiFetch('/api/galleries/', {
-        credentials: 'include',
-        headers,
-      });
-      const galleriesData = await galleriesRes.json();
-      const galleries = galleriesData.results || galleriesData;
+      const galleries = await fetchAll('/api/galleries/');
 
       // Fetch users (admin only endpoint)
       let usersCount = 0;
@@ -42,7 +37,7 @@ const AdminDashboardPage = () => {
         });
         if (usersRes.ok) {
           const usersData = await usersRes.json();
-          usersCount = usersData.results?.length || usersData.length || 0;
+          usersCount = usersData.count ?? usersData.length ?? 0;
         }
       } catch (e) {
         console.log('Users endpoint not available');

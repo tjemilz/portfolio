@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import AdminLayout from '../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 import Image from 'next/image';
 
 const STATUS_COLORS = {
@@ -32,14 +32,7 @@ export default function PrintRequestsPage() {
 
   const fetchRequests = async () => {
     try {
-      const response = await apiFetch(`/api/galleries/print-requests/`,
-        {
-          credentials: 'include',
-        }
-      );
-      const data = await response.json();
-      // S'assurer que requests est toujours un tableau
-      setRequests(Array.isArray(data) ? data : (data.results || []));
+      setRequests(await fetchAll('/api/galleries/print-requests/'));
     } catch (err) {
       console.error('Erreur lors du chargement des demandes:', err);
       setRequests([]); // Initialiser avec un tableau vide en cas d'erreur

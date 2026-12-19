@@ -140,6 +140,45 @@ export async function apiFetch(endpoint, options = {}) {
   return response;
 }
 
+/**
+ * Fetches every page of a paginated DRF list (admin screens need complete lists).
+ * Follows `next` as a same-origin relative path; capped to avoid runaway loops.
+ */
+export async function fetchAll(endpoint, { maxPages = 100 } = {}) {
+  const separator = endpoint.includes('?') ? '&' : '?';
+  let next = `${endpoint}${separator}page_size=100`;
+  const items = [];
+  for (let page = 0; next && page < maxPages; page += 1) {
+    const response = await apiFetch(next);
+    if (!response.ok) {
+      const error = new Error(`HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    const data = await response.json();
+    if (Array.isArray(data)) return data;
+    items.push(...(data.results || []));
+    if (!data.next) break;
+    const url = new URL(data.next, window.location.origin);
+    next = `${url.pathname}${url.search}`;
+  }
+  return items;
+}
+
+/**
+ * Extracts a readable message from a DRF error response.
+ */
+export async function errorMessage(response, fallback = 'Une erreur est survenue') {
+  try {
+    const data = await response.json();
+    if (typeof data === 'string') return data;
+    const first = data.detail || data.error || Object.values(data)[0];
+    return Array.isArray(first) ? first.join(' ') : (first || fallback);
+  } catch {
+    return fallback;
+  }
+}
+
 // ============================================
 // Authentication API
 // ============================================
@@ -159,9 +198,52 @@ export const authApi = {
       throw new Error(error.detail || error.error || 'Login failed');
     }
 
+    // Admins receive an MFA ticket instead of a session at this step
     const data = await response.json();
-    setUser(data.user);
+    if (data.user) setUser(data.user);
     return data;
+  },
+
+  /**
+   * MFA steps (admins): verify a code, or enrol (setup -> confirm)
+   */
+  async mfa(step, payload) {
+    const response = await apiFetch(`/api/auth/mfa/${step}/`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || 'Vérification impossible');
+    }
+    if (data.user) setUser(data.user);
+    return data;
+  },
+
+  async regenerateRecoveryCodes(code) {
+    const response = await apiFetch('/api/auth/mfa/recovery-codes/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || data.error || 'Code invalide');
+    return data;
+  },
+
+  async getRecoveryCodesStatus() {
+    const response = await apiFetch('/api/auth/mfa/recovery-codes/');
+    if (!response.ok) throw new Error('Statut indisponible');
+    return response.json();
+  },
+
+  /**
+   * Revoke every session of the current user (all devices)
+   */
+  async logoutAll() {
+    const response = await apiFetch('/api/auth/logout-all/', { method: 'POST' });
+    clearUser();
+    if (!response.ok) throw new Error('Impossible de fermer les sessions');
+    return response.json();
   },
 
   /**
@@ -228,8 +310,9 @@ export const authApi = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Password change failed');
+      const error = await response.json().catch(() => ({}));
+      const fieldError = error.old_password || error.new_password || error.new_password_confirm;
+      throw new Error(error.detail || (Array.isArray(fieldError) ? fieldError.join(' ') : fieldError) || 'Échec du changement de mot de passe');
     }
 
     return response.json();
@@ -540,10 +623,3 @@ export function getMediaUrl(path) {
   if (path.startsWith('http')) return path;
   return `${MEDIA_URL}/${path.replace(/^\//, '')}`;
 }
-
-export default {
-  auth: authApi,
-  galleries: galleriesApi,
-  images: imagesApi,
-  getMediaUrl,
-};

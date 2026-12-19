@@ -8,18 +8,14 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
-from .notifications import ntfy_service
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """
-    Extends standard JWT payload with custom user claims and triggers
-    security notifications upon successful authentication.
-    """
-    
+    """Custom JWT claims (tokens are minted in users.views.login_response)."""
+
     @staticmethod
     def add_claims(token, user):
         # Tokens are signed, not encrypted: keep personal data out of them
@@ -30,28 +26,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         return cls.add_claims(super().get_token(user), user)
-
-    def validate(self, attrs):
-        data = super().validate(attrs)
-        
-        request = self.context.get('request')
-        if request:
-            try:
-                ntfy_service.notify_login_success(self.user, request)
-            except Exception as e:
-                logger.warning("Failed to dispatch login notification: %s", e)
-        
-        data['user'] = {
-            'id': str(self.user.id),
-            'email': self.user.email,
-            'username': self.user.username,
-            'role': self.user.role,
-            'full_name': self.user.full_name,
-            'is_superuser': self.user.is_superuser,
-            'is_staff': self.user.is_staff,
-        }
-        
-        return data
 
 
 class UserSerializer(serializers.ModelSerializer):

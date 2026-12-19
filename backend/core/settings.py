@@ -41,6 +41,12 @@ if not SECRET_KEY:
 elif not DEBUG and (SECRET_KEY.startswith('django-insecure') or len(SECRET_KEY) < 50):
     raise ImproperlyConfigured('SECRET_KEY is a placeholder or too short (50+ random characters required).')
 
+# Fernet key encrypting admin TOTP secrets at rest
+TOTP_ENCRYPTION_KEY = config('TOTP_ENCRYPTION_KEY', default='')
+if not TOTP_ENCRYPTION_KEY and not DEBUG:
+    raise ImproperlyConfigured('TOTP_ENCRYPTION_KEY must be set when DEBUG is False.')
+MFA_ISSUER = config('MFA_ISSUER', default='Still24')
+
 # Separate key so that rotating one does not silently reuse the other
 JWT_SIGNING_KEY = config('JWT_SIGNING_KEY', default='') or SECRET_KEY
 

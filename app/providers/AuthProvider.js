@@ -41,7 +41,8 @@ export function AuthProvider({ children }) {
     setError(null);
     try {
       const data = await authApi.login(username, password);
-      setUser(data.user);
+      // Admins only get a session after the MFA step (completeLogin)
+      if (data.user) setUser(data.user);
       return data;
     } catch (err) {
       setError(err.message);
@@ -82,6 +83,13 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  /**
+   * Called once the MFA step returned a session
+   */
+  const completeLogin = useCallback((userData) => {
+    setUser(userData);
+  }, []);
+
   const value = {
     user,
     loading,
@@ -90,10 +98,10 @@ export function AuthProvider({ children }) {
     isAdmin: user?.role === 'ADMIN' || !!user?.is_superuser,
     isPrivate: user?.role === 'PRIVATE' || user?.role === 'ADMIN' || !!user?.is_superuser,
     login,
+    completeLogin,
     logout,
     checkAuth,
     refreshUser,
-    getToken: () => null, // Backwards-compatibility helper for any legacy callers
   };
 
   return (

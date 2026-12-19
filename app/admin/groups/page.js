@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const DEFAULT_GROUPS = [
   { name: 'Famille', description: 'Membres de la famille' },
@@ -36,24 +36,12 @@ const GroupsManagementPage = () => {
 
   const fetchData = async () => {
     try {
-      const headers = {
-        'Content-Type': 'application/json',
-      };
-
-      const [groupsRes, usersRes] = await Promise.all([
-        apiFetch('/api/galleries/groups/', { credentials: 'include', headers }),
-        apiFetch('/api/auth/users/', { credentials: 'include', headers }),
+      const [groupsList, usersList] = await Promise.all([
+        fetchAll('/api/galleries/groups/'),
+        fetchAll('/api/auth/users/'),
       ]);
-
-      if (groupsRes.ok) {
-        const groupsData = await groupsRes.json();
-        setGroups(groupsData.results || groupsData);
-      }
-
-      if (usersRes.ok) {
-        const usersData = await usersRes.json();
-        setUsers(usersData.results || usersData);
-      }
+      setGroups(groupsList);
+      setUsers(usersList);
 
       setLoading(false);
     } catch (err) {

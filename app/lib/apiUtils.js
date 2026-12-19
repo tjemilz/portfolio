@@ -1,7 +1,7 @@
 /**
  * Thin helpers kept for existing imports; all requests go through apiFetch (lib/api.js).
  */
-export { apiFetch } from './api';
+export { apiFetch, fetchAll, errorMessage } from './api';
 
 export function buildApiUrl(endpoint) {
   if (endpoint.startsWith('http')) return endpoint;

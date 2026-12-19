@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminLayout from '../../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const GALLERY_TYPES = [
   { value: 'BESTOF', label: 'Best Of' },
@@ -53,13 +53,7 @@ const NewGalleryPage = () => {
   useEffect(() => {
     const fetchGroups = async () => {
       try {
-        const response = await apiFetch('/api/galleries/groups/', {
-          credentials: 'include',
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setUserGroups(data.results || data);
-        }
+        setUserGroups(await fetchAll('/api/galleries/groups/'));
       } catch (err) {
         console.error('Error fetching groups:', err);
       }

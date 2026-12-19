@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { galleriesApi } from '../lib/api';
+import { galleriesApi, fetchAll } from '../lib/api';
 
 /**
  * Hook to fetch and manage a single gallery
@@ -48,8 +48,8 @@ export function useGalleries(params = {}) {
     setError(null);
     
     try {
-      const data = await galleriesApi.getAll(params);
-      setGalleries(data.results || data);
+      const query = new URLSearchParams(params).toString();
+      setGalleries(await fetchAll(`/api/galleries/${query ? `?${query}` : ''}`));
     } catch (err) {
       console.error('Error fetching galleries:', err);
       setError(err.message);

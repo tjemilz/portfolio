@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const ImagesManagementPage = () => {
   const [images, setImages] = useState([]);
@@ -21,20 +21,12 @@ const ImagesManagementPage = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const headers = {
-        'Content-Type': 'application/json',
-      };
-
-      // Fetch all galleries
-      const galleriesRes = await apiFetch('/api/galleries/?page_size=all', { credentials: 'include', headers });
-      const galleriesData = await galleriesRes.json();
-      const galleriesList = galleriesData.results || galleriesData;
+      const [galleriesList, imagesList] = await Promise.all([
+        fetchAll('/api/galleries/'),
+        fetchAll('/api/galleries/images/'),
+      ]);
       setGalleries(galleriesList);
-
-      // Fetch all images
-      const imagesRes = await apiFetch('/api/galleries/images/?page_size=all', { credentials: 'include', headers });
-      const imagesData = await imagesRes.json();
-      setImages(imagesData.results || imagesData);
+      setImages(imagesList);
       
       setLoading(false);
     } catch (err) {

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AdminLayout from '../AdminLayout';
-import { apiFetch } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const GalleriesManagementPage = () => {
   const [galleries, setGalleries] = useState([]);
@@ -19,19 +19,7 @@ const GalleriesManagementPage = () => {
 
   const fetchGalleries = async () => {
     try {
-      const response = await apiFetch('/api/galleries/', {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Erreur lors de la récupération des galeries');
-      }
-
-      const data = await response.json();
-      setGalleries(data.results || data);
+      setGalleries(await fetchAll('/api/galleries/'));
       setLoading(false);
     } catch (err) {
       console.error('Erreur:', err);

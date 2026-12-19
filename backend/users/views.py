@@ -20,7 +20,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView
+from django.contrib.auth.models import update_last_login
+from rest_framework_simplejwt.serializers import TokenObtainSerializer
 
 from core.audit import audit, clean, client_ip
 from .authentication import enforce_csrf
@@ -36,6 +37,8 @@ from .serializers import (
     UserSerializer,
 )
 from .tokens import blacklist_user_tokens
+from . import mfa
+from .notifications import ntfy_service
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -74,13 +77,29 @@ def clear_jwt_cookies(response):
     response.delete_cookie(SESSION_HINT_COOKIE, path='/')
 
 
-def login_response(user, payload=None):
-    """Issues a token pair for `user` and returns a response carrying the cookies."""
+def login_response(user, payload=None, mfa_verified=False):
+    """
+    Issues a token pair for `user` and returns a response carrying the cookies.
+    The `mfa` claim lives in the refresh token, so refreshed access tokens inherit it.
+    """
     refresh = RefreshToken.for_user(user)
     CustomTokenObtainPairSerializer.add_claims(refresh, user)
+    refresh['mfa'] = bool(mfa_verified)
+    update_last_login(None, user)
     response = Response(payload or {'user': UserSerializer(user).data}, status=status.HTTP_200_OK)
     set_jwt_cookies(response, refresh.access_token, refresh)
     return response
+
+
+def mfa_challenge(user):
+    """Admins never get cookies from a password alone: they must pass the second factor."""
+    if user.totp_enabled:
+        return Response({'mfa_required': True, 'mfa_token': mfa.make_ticket(user, 'verify')})
+    return Response({'mfa_setup_required': True, 'mfa_token': mfa.make_ticket(user, 'setup')})
+
+
+def mfa_error(exc):
+    return Response({'detail': str(exc), 'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
 
 @method_decorator(ensure_csrf_cookie, name='get')
@@ -93,18 +112,116 @@ class CSRFTokenView(APIView):
         return Response({'detail': 'CSRF cookie set.'})
 
 
-class CustomTokenObtainPairView(TokenObtainPairView):
-    """Authenticates the user and sets HttpOnly JWT cookies (tokens are not returned in the body)."""
-    serializer_class = CustomTokenObtainPairSerializer
+class CustomTokenObtainPairView(APIView):
+    """
+    Password login. Regular users get HttpOnly JWT cookies; admins get an MFA ticket
+    to exchange at /mfa/verify/ (or /mfa/setup/ + /mfa/confirm/ the first time).
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
 
-    def post(self, request, *args, **kwargs):
+    def get_authenticate_header(self, request):
+        # Bad credentials answer 401 (DRF falls back to 403 without this header)
+        return 'Bearer realm="api"'
+
+    def post(self, request):
         enforce_csrf(request)
         username = clean(request.data.get('username', 'unknown'))[:150]
-        response = super().post(request, *args, **kwargs)
-        if response.status_code == 200:
-            set_jwt_cookies(response, response.data.pop('access'), response.data.pop('refresh'))
-            logger.warning("AUTH_SUCCESS: User '%s' | IP: %s", username, client_ip(request))
-        return response
+        # Base serializer: authenticates (through django-axes) without minting tokens
+        serializer = TokenObtainSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.user
+        logger.warning("AUTH_PASSWORD_OK: User '%s' | IP: %s", username, client_ip(request))
+
+        if user.is_admin_user:
+            return mfa_challenge(user)
+
+        ntfy_service.notify_login_success(user, request)
+        return login_response(user, {'user': UserSerializer(user).data})
+
+
+class MFAVerifyView(APIView):
+    """Second step of an admin login: TOTP or recovery code."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        enforce_csrf(request)
+        try:
+            user = mfa.read_ticket(request.data.get('mfa_token'), 'verify')
+            mfa.verify_second_factor(user, request.data.get('code'))
+        except mfa.MFAError as exc:
+            logger.warning("AUTH_MFA_FAILED: %s | IP: %s", clean(exc), client_ip(request))
+            return mfa_error(exc)
+        logger.warning("AUTH_SUCCESS: Admin '%s' (MFA) | IP: %s", clean(user.username), client_ip(request))
+        ntfy_service.notify_login_success(user, request)
+        return login_response(user, {'user': UserSerializer(user).data,
+                                     'recovery_codes_remaining': mfa.remaining_recovery_codes(user)},
+                              mfa_verified=True)
+
+
+class MFASetupView(APIView):
+    """First admin login: returns a new TOTP secret as a QR code (secret is shown once)."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        enforce_csrf(request)
+        try:
+            user = mfa.read_ticket(request.data.get('mfa_token'), 'setup')
+        except mfa.MFAError as exc:
+            return mfa_error(exc)
+        if user.totp_enabled:
+            return mfa_error(mfa.MFAError('La double authentification est déjà active.'))
+        uri, qr = mfa.start_enrolment(user)
+        return Response({'otpauth_uri': uri, 'qr_code': qr})
+
+
+class MFAConfirmView(APIView):
+    """Validates the first code, activates TOTP, returns recovery codes and logs in."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        enforce_csrf(request)
+        try:
+            user = mfa.read_ticket(request.data.get('mfa_token'), 'setup')
+            if user.totp_enabled:
+                raise mfa.MFAError('La double authentification est déjà active.')
+            mfa.check_not_locked(user)
+            if not mfa.verify_totp(user, request.data.get('code')):
+                mfa.register_failure(user)
+                raise mfa.MFAError('Code invalide.')
+        except mfa.MFAError as exc:
+            return mfa_error(exc)
+        mfa.register_success(user)
+        user.totp_enabled = True
+        user.save(update_fields=['totp_enabled'])
+        codes = mfa.generate_recovery_codes(user)
+        audit(request, 'auth.mfa_enabled', user.username)
+        return login_response(user, {'user': UserSerializer(user).data, 'recovery_codes': codes},
+                              mfa_verified=True)
+
+
+class MFARecoveryCodesView(APIView):
+    """Regenerates recovery codes; requires a fresh TOTP code."""
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def get(self, request):
+        return Response({'remaining': mfa.remaining_recovery_codes(request.user)})
+
+    def post(self, request):
+        user = request.user
+        try:
+            mfa.check_not_locked(user)
+            if not mfa.verify_totp(user, request.data.get('code')):
+                mfa.register_failure(user)
+                raise mfa.MFAError('Code invalide.')
+        except mfa.MFAError as exc:
+            return mfa_error(exc)
+        mfa.register_success(user)
+        audit(request, 'auth.recovery_codes_regenerated', user.username)
+        return Response({'recovery_codes': mfa.generate_recovery_codes(user)})
 
 
 class CookieTokenRefreshView(APIView):
@@ -256,6 +373,8 @@ class AcceptInvitationView(APIView):
         user.save()
         logger.warning("ACCEPT_INVITATION_SUCCESS: '%s' | IP: %s", clean(user.username), client_ip(request))
 
+        if user.is_admin_user:
+            return mfa_challenge(user)
         return login_response(user, {'message': 'Account successfully activated.',
                                      'user': UserSerializer(user).data})
 
@@ -275,7 +394,8 @@ class ChangePasswordView(APIView):
         # Other devices keep no valid session after a password change
         blacklist_user_tokens(user)
         audit(request, 'auth.change_password', user.username)
-        return login_response(user, {'message': 'Password updated successfully.'})
+        mfa_verified = bool(request.auth and request.auth.get('mfa'))
+        return login_response(user, {'message': 'Password updated successfully.'}, mfa_verified=mfa_verified)
 
 
 class UserListView(generics.ListAPIView):

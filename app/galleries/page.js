@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '../providers/AuthProvider';
-import { galleriesApi } from '../lib/api';
+import { galleriesApi, fetchAll } from '../lib/api';
 
 // Composant pour les galeries
 function GalleryCard({ gallery, index }) {
@@ -102,8 +102,7 @@ function GalleriesContent() {
     setError(null);
     
     try {
-      const data = await galleriesApi.getAll();
-      const allGalleries = data.results || data;
+      const allGalleries = await fetchAll('/api/galleries/');
       const filteredGalleries = allGalleries.filter(g => g.slug !== 'bestof' && g.slug !== 'best-of');
       setGalleries(filteredGalleries);
     } catch (err) {
