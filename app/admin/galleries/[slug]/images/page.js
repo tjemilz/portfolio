@@ -22,7 +22,7 @@ const GalleryImagesPage = () => {
     fetchData();
   }, [slug]);
 
-  const fetchData = async () => {
+  async function fetchData() {
     try {
       setLoading(true);
       setError(null);
@@ -59,7 +59,7 @@ const GalleryImagesPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const toggleImage = (imageId) => {
     setSelectedImages(prev => {
@@ -170,7 +170,7 @@ const GalleryImagesPage = () => {
             <span>Images</span>
           </div>
           <h1 className="text-2xl font-bold text-space-indigo">
-            Gérer les images de "{gallery?.name}"
+            Gérer les images de &quot;{gallery?.name}&quot;
           </h1>
           <p className="text-slate-grey mt-1">
             {galleryImageCount} images sélectionnées sur {allImages.length}

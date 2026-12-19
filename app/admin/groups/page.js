@@ -34,7 +34,7 @@ const GroupsManagementPage = () => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
+  async function fetchData() {
     try {
       const [groupsList, usersList] = await Promise.all([
         fetchAll('/api/galleries/groups/'),
@@ -49,7 +49,7 @@ const GroupsManagementPage = () => {
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
 
   const handleCreateDefaultGroups = async () => {
     setSaving(true);
@@ -483,7 +483,7 @@ const GroupsManagementPage = () => {
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-slate-grey/20">
               <h3 className="text-lg font-semibold text-space-indigo">
-                Membres de "{selectedGroup?.name}"
+                Membres de &quot;{selectedGroup?.name}&quot;
               </h3>
               <p className="text-sm text-slate-grey mt-1">
                 Sélectionnez les utilisateurs à ajouter au groupe
@@ -566,8 +566,8 @@ const GroupsManagementPage = () => {
               Confirmer la suppression
             </h3>
             <p className="text-slate-grey mb-6">
-              Êtes-vous sûr de vouloir supprimer le groupe "{selectedGroup?.name}" ?
-              Les membres ne seront pas supprimés, mais ils perdront l'accès aux galeries privées associées à ce groupe.
+              Êtes-vous sûr de vouloir supprimer le groupe &quot;{selectedGroup?.name}&quot; ?
+              Les membres ne seront pas supprimés, mais ils perdront l&apos;accès aux galeries privées associées à ce groupe.
             </p>
             <div className="flex gap-3 justify-end">
               <button

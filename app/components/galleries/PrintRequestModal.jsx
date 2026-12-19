@@ -138,7 +138,7 @@ export default function PrintRequestModal({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-grey/20">
           <h2 className="text-2xl font-serif font-bold text-space-indigo">
-            Demande d'impression
+            Demande d&apos;impression
           </h2>
           <button
             onClick={onClose}

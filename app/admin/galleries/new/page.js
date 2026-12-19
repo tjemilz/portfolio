@@ -247,7 +247,7 @@ const NewGalleryPage = () => {
 
               <div>
                 <label className="block text-sm font-medium text-shadow-grey mb-1">
-                  Ordre d'affichage
+                  Ordre d&apos;affichage
                 </label>
                 <input
                   type="number"
@@ -330,7 +330,7 @@ const NewGalleryPage = () => {
               <div className="mt-6 pt-6 border-t">
                 <h3 className="font-medium text-space-indigo mb-3">Groupes autorisés</h3>
                 {userGroups.length === 0 ? (
-                  <p className="text-sm text-slate-grey">Aucun groupe créé. Créez d'abord des groupes d'utilisateurs.</p>
+                  <p className="text-sm text-slate-grey">Aucun groupe créé. Créez d&apos;abord des groupes d&apos;utilisateurs.</p>
                 ) : (
                   <div className="space-y-2">
                     {userGroups.map(group => (
@@ -365,12 +365,12 @@ const NewGalleryPage = () => {
           {/* Event Info (for private galleries) */}
           {formData.visibility === 'PRIVATE' && (
             <div className="bg-white rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations de l'événement</h2>
+              <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations de l&apos;événement</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-shadow-grey mb-1">
-                    Date de l'événement
+                    Date de l&apos;événement
                   </label>
                   <input
                     type="date"
@@ -383,7 +383,7 @@ const NewGalleryPage = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-shadow-grey mb-1">
-                    Lieu de l'événement
+                    Lieu de l&apos;événement
                   </label>
                   <input
                     type="text"
@@ -413,7 +413,7 @@ const NewGalleryPage = () => {
                 />
                 <div>
                   <p className="font-medium text-space-indigo">Galerie mise en avant</p>
-                  <p className="text-sm text-slate-grey">Afficher cette galerie en priorité sur l'accueil</p>
+                  <p className="text-sm text-slate-grey">Afficher cette galerie en priorité sur l&apos;accueil</p>
                 </div>
               </label>
 

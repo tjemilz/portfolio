@@ -30,7 +30,7 @@ export default function PrintRequestsPage() {
     fetchRequests();
   }, []);
 
-  const fetchRequests = async () => {
+  async function fetchRequests() {
     try {
       setRequests(await fetchAll('/api/galleries/print-requests/'));
     } catch (err) {
@@ -39,7 +39,7 @@ export default function PrintRequestsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const updateStatus = async (requestId, newStatus) => {
     try {
@@ -110,7 +110,7 @@ export default function PrintRequestsPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-serif font-bold text-space-indigo">
-            Demandes d'impression
+            Demandes d&apos;impression
           </h1>
           
           <div className="flex gap-2">

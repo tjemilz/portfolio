@@ -106,15 +106,16 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
     }
   }, [images.length]);
 
-  const openImage = (image) => {
-    setSelectedImage(image);
-    document.body.style.overflow = 'hidden';
-  };
+  const openImage = (image) => setSelectedImage(image);
+  const closeImage = () => setSelectedImage(null);
 
-  const closeImage = () => {
-    setSelectedImage(null);
-    document.body.style.overflow = 'auto';
-  };
+  // Lock page scroll while the enlarged photo is open
+  useEffect(() => {
+    if (!selectedImage) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [selectedImage]);
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -140,7 +141,7 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
           
           <p className={`text-lg md:text-xl text-slate-grey max-w-2xl text-center mb-8 font-light leading-relaxed transition-all duration-1000 delay-500 ease-out ${showCapture ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             Bienvenue dans mon univers photographique. Un monde où chaque cliché raconte une histoire, 
-            chaque regard figé témoigne d'une émotion, et chaque paysage révèle une nouvelle perspective.
+            chaque regard figé témoigne d&apos;une émotion, et chaque paysage révèle une nouvelle perspective.
           </p>
 
           <Link 
@@ -298,7 +299,7 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <blockquote className="text-2xl md:text-4xl font-serif font-light italic leading-relaxed mb-8">
-              La photographie est l'art de capturer l'âme d'un instant qui ne reviendra jamais.
+              La photographie est l&apos;art de capturer l&apos;âme d&apos;un instant qui ne reviendra jamais.
             </blockquote>
             <div className="flex items-center justify-center gap-4">
               <div className="w-12 h-0.5 bg-accent" />
@@ -313,7 +314,7 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
       <section className="w-full py-24 md:py-32 px-6 md:px-10 bg-background">
         <RevealSection>
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6 text-space-indigo">Envie d'en découvrir plus ?</h2>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6 text-space-indigo">Envie d&apos;en découvrir plus ?</h2>
             <p className="text-slate-grey text-lg mb-10 max-w-2xl mx-auto">
               Parcourez mes différentes galeries et plongez dans mon univers photographique. Chaque collection raconte une histoire unique.
             </p>

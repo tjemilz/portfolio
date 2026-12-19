@@ -28,7 +28,7 @@ const UsersManagementPage = () => {
     fetchUsers();
   }, []);
 
-  const fetchUsers = async () => {
+  async function fetchUsers() {
     try {
       setUsers(await fetchAll('/api/auth/users/'));
       setLoading(false);
@@ -37,7 +37,7 @@ const UsersManagementPage = () => {
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
 
   const handleRoleChange = async (user, newRole) => {
     try {
@@ -270,7 +270,7 @@ const UsersManagementPage = () => {
                     Rôle
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-medium text-slate-grey uppercase tracking-wider">
-                    Date d'inscription
+                    Date d&apos;inscription
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-medium text-slate-grey uppercase tracking-wider">
                     Statut
@@ -289,7 +289,7 @@ const UsersManagementPage = () => {
                           <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                           </svg>
-                          <p className="text-slate-grey mb-2">L'endpoint utilisateurs n'est pas encore configuré.</p>
+                          <p className="text-slate-grey mb-2">L&apos;endpoint utilisateurs n&apos;est pas encore configuré.</p>
                           <p className="text-sm text-slate-grey">Ajoutez les routes API pour /api/auth/users/ dans votre backend.</p>
                         </div>
                       ) : (
@@ -415,7 +415,7 @@ const UsersManagementPage = () => {
               Confirmer la suppression
             </h3>
             <p className="text-slate-grey mb-6">
-              Êtes-vous sûr de vouloir supprimer l'utilisateur "{deleteModal.user?.username}" ?
+              Êtes-vous sûr de vouloir supprimer l&apos;utilisateur &quot;{deleteModal.user?.username}&quot; ?
               Cette action est irréversible.
             </p>
             <div className="flex gap-3 justify-end">
@@ -457,7 +457,7 @@ const UsersManagementPage = () => {
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-shadow-grey mb-1">
-                  Nom d'utilisateur *
+                  Nom d&apos;utilisateur *
                 </label>
                 <input
                   type="text"
@@ -603,7 +603,7 @@ const UsersManagementPage = () => {
             ) : (
               <form onSubmit={handleInviteUser} className="space-y-4">
                 <p className="text-sm text-slate-grey">
-                  Générez un lien d'accès sécurisé à usage unique valable 7 jours. Le membre pourra choisir son mot de passe lors de la création de son compte.
+                  Générez un lien d&apos;accès sécurisé à usage unique valable 7 jours. Le membre pourra choisir son mot de passe lors de la création de son compte.
                 </p>
 
                 <div>

@@ -13,11 +13,7 @@ const GalleriesManagementPage = () => {
   const [filterVisibility, setFilterVisibility] = useState('all');
   const [deleteModal, setDeleteModal] = useState({ open: false, gallery: null });
 
-  useEffect(() => {
-    fetchGalleries();
-  }, []);
-
-  const fetchGalleries = async () => {
+  async function fetchGalleries() {
     try {
       setGalleries(await fetchAll('/api/galleries/'));
       setLoading(false);
@@ -26,7 +22,11 @@ const GalleriesManagementPage = () => {
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    fetchGalleries();
+  }, []);
 
   const handleDelete = async (gallery) => {
     try {
@@ -415,7 +415,7 @@ const GalleriesManagementPage = () => {
               Confirmer la suppression
             </h3>
             <p className="text-slate-grey mb-6">
-              Êtes-vous sûr de vouloir supprimer la galerie "{deleteModal.gallery?.name}" ?
+              Êtes-vous sûr de vouloir supprimer la galerie &quot;{deleteModal.gallery?.name}&quot; ?
               Cette action est irréversible.
             </p>
             <div className="flex gap-3 justify-end">
