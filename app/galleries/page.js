@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '../providers/AuthProvider';
-import { galleriesApi } from '../lib/api';
+import { fetchAll } from '../lib/api';
+import { coverUrl } from '../lib/images';
 
 // Composant pour les galeries
 function GalleryCard({ gallery, index }) {
@@ -19,7 +20,7 @@ function GalleryCard({ gallery, index }) {
         <div className={`relative ${index % 2 === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'} bg-slate-grey/10 overflow-hidden`}>
           {gallery.cover_url ? (
             <Image
-              src={gallery.cover_url}
+              src={coverUrl(gallery)}
               alt={gallery.name}
               fill
               unoptimized
@@ -102,8 +103,7 @@ function GalleriesContent() {
     setError(null);
     
     try {
-      const data = await galleriesApi.getAll();
-      const allGalleries = data.results || data;
+      const allGalleries = await fetchAll('/api/galleries/');
       const filteredGalleries = allGalleries.filter(g => g.slug !== 'bestof' && g.slug !== 'best-of');
       setGalleries(filteredGalleries);
     } catch (err) {

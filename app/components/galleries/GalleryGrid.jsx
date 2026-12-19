@@ -1,12 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuth } from '../../providers/AuthProvider';
 import ImageCard from './ImageCard';
-import Lightbox from './Lightbox';
 import GalleryGridSkeleton from './GalleryGridSkeleton';
-import PrintRequestModal from './PrintRequestModal';
 import { imagesApi } from '../../lib/api';
+
+// Only loaded when opened: keeps the initial bundle small
+const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false });
+const PrintRequestModal = dynamic(() => import('./PrintRequestModal'), { ssr: false });
+
+const PAGE = 24;
+
+// Width / height, clamped so a panorama or a very tall photo does not break a row
+function aspectRatio(image) {
+  const r = image.width && image.height ? image.width / image.height : 1.5;
+  return Math.min(Math.max(r, 0.5), 3);
+}
+const MAX_ZIP = 50;
 
 /**
  * GalleryGrid component displays a responsive grid of images
@@ -18,8 +30,12 @@ export default function GalleryGrid({
   columns = { sm: 1, md: 2, lg: 3 },
   showLightbox = true,
   gallerySlug = '',
-  allowMultiSelect = true
+  allowMultiSelect = true,
+  allowDownload = true,
 }) {
+  // Progressive rendering: large galleries mount PAGE cards at a time
+  const [visibleCount, setVisibleCount] = useState(PAGE);
+  const sentinelRef = useRef(null);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImages, setSelectedImages] = useState(new Set());
@@ -28,6 +44,19 @@ export default function GalleryGrid({
   const [printModalOpen, setPrintModalOpen] = useState(false);
   
   const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || visibleCount >= images.length) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisibleCount((n) => Math.min(n + PAGE, images.length));
+      },
+      { rootMargin: '800px' },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [visibleCount, images.length]);
 
   const openLightbox = (index) => {
     if (showLightbox && !isSelectionMode) {
@@ -83,6 +112,10 @@ export default function GalleryGrid({
     
     setIsDownloading(true);
     try {
+      if (selectedImages.size > MAX_ZIP) {
+        alert(`Sélectionnez ${MAX_ZIP} images au maximum par archive.`);
+        return;
+      }
       const blob = await imagesApi.downloadMultiple(Array.from(selectedImages));
       
       // Create download link
@@ -165,6 +198,7 @@ export default function GalleryGrid({
           
           {isSelectionMode && selectedImages.size > 0 && (
             <div className="flex gap-3">
+              {allowDownload && (
               <button
                 onClick={handleDownloadSelected}
                 disabled={isDownloading}
@@ -195,6 +229,7 @@ export default function GalleryGrid({
                   </>
                 )}
               </button>
+              )}
               
               {isAuthenticated && (
                 <button
@@ -213,21 +248,39 @@ export default function GalleryGrid({
         </div>
       )}
 
-      {/* Image grid */}
-      <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {images.map((image, index) => (
-          <ImageCard
+      {/*
+        Justified rows: each photo's width is proportional to its aspect ratio, so all
+        photos of a row share the same height and the row is filled edge to edge
+        (no gaps under landscape photos, no cropping). --row-h is the target height.
+        flex-grow is scaled by 100: a line whose factors sum below 1 would only
+        distribute that fraction of its free space (lone portrait not filling the row).
+      */}
+      <div className="flex flex-wrap gap-2 md:gap-3 [--row-h:130px] sm:[--row-h:200px] lg:[--row-h:240px]">
+        {images.slice(0, visibleCount).map((image, index) => {
+          const ratio = aspectRatio(image);
+          return (
+          <div
             key={image.id || index}
+            className="min-w-0 max-w-full"
+            style={{ flexGrow: ratio * 100, flexBasis: `calc(var(--row-h) * ${ratio})` }}
+          >
+          <ImageCard
             image={image}
+            ratio={ratio}
             onClick={() => isSelectionMode ? toggleImageSelection(image.id) : openLightbox(index)}
-            gallerySlug={gallerySlug}
-            priority={index < 6}
+            priority={index < 3}
+            allowDownload={allowDownload}
             isSelectionMode={isSelectionMode}
             isSelected={selectedImages.has(image.id)}
             onToggleSelect={() => toggleImageSelection(image.id)}
           />
-        ))}
+          </div>
+          );
+        })}
+        {/* Absorbs the free space of the last row so its photos keep the target height */}
+        <div aria-hidden="true" style={{ flexGrow: 1e9, flexBasis: 0 }} />
       </div>
+      {visibleCount < images.length && <div ref={sentinelRef} aria-hidden="true" className="h-px" />}
 
       {showLightbox && lightboxOpen && selectedIndex !== null && (
         <Lightbox
@@ -237,6 +290,7 @@ export default function GalleryGrid({
           onPrevious={goToPrevious}
           onNext={goToNext}
           gallerySlug={gallerySlug}
+          allowDownload={allowDownload}
         />
       )}
 

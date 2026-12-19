@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const UsersManagementPage = () => {
   const [users, setUsers] = useState([]);
@@ -28,38 +28,20 @@ const UsersManagementPage = () => {
     fetchUsers();
   }, []);
 
-  const fetchUsers = async () => {
+  async function fetchUsers() {
     try {
-      const response = await fetch(buildApiUrl('/api/auth/users/'), {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          // Endpoint doesn't exist yet, show placeholder
-          setUsers([]);
-          setLoading(false);
-          return;
-        }
-        throw new Error('Erreur lors de la récupération des utilisateurs');
-      }
-
-      const data = await response.json();
-      setUsers(data.results || data);
+      setUsers(await fetchAll('/api/auth/users/'));
       setLoading(false);
     } catch (err) {
       console.error('Erreur:', err);
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
 
   const handleRoleChange = async (user, newRole) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/auth/users/${user.id}/`), {
+      const response = await apiFetch(`/api/auth/users/${user.id}/`, {
         method: 'PATCH',
         credentials: 'include',
         headers: {
@@ -69,7 +51,7 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la modification');
+        throw new Error(await errorMessage(response, 'Erreur lors de la modification'));
       }
 
       // Update local state
@@ -77,26 +59,26 @@ const UsersManagementPage = () => {
       setEditModal({ open: false, user: null });
     } catch (err) {
       console.error('Erreur:', err);
-      alert('Erreur lors de la modification du rôle');
+      alert(err.message);
     }
   };
 
   const handleDelete = async (user) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/auth/users/${user.id}/`), {
+      const response = await apiFetch(`/api/auth/users/${user.id}/`, {
         method: 'DELETE',
         credentials: 'include',
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la suppression');
+        throw new Error(await errorMessage(response, 'Erreur lors de la suppression'));
       }
 
       setUsers(users.filter(u => u.id !== user.id));
       setDeleteModal({ open: false, user: null });
     } catch (err) {
       console.error('Erreur:', err);
-      alert('Erreur lors de la suppression de l\'utilisateur');
+      alert(err.message);
     }
   };
 
@@ -105,7 +87,7 @@ const UsersManagementPage = () => {
     setCreating(true);
     
     try {
-      const response = await fetch(buildApiUrl('/api/auth/users/create/'), {
+      const response = await apiFetch('/api/auth/users/create/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -115,8 +97,7 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || data.error || 'Erreur lors de la création');
+        throw new Error(await errorMessage(response, 'Erreur lors de la création'));
       }
 
       const createdUser = await response.json();
@@ -138,7 +119,7 @@ const UsersManagementPage = () => {
     setCopied(false);
 
     try {
-      const response = await fetch(buildApiUrl('/api/auth/invite/'), {
+      const response = await apiFetch('/api/auth/invite/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -151,13 +132,12 @@ const UsersManagementPage = () => {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || data.error || (data.email ? data.email[0] : 'Erreur lors de l\'envoi de l\'invitation'));
+        throw new Error(await errorMessage(response, 'Erreur lors de l\'envoi de l\'invitation'));
       }
 
       const data = await response.json();
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      setGeneratedLink(`${origin}/accept-invitation?token=${data.invitation_token}`);
+      setGeneratedLink(`${origin}/accept-invitation#token=${data.invitation_token}`);
       fetchUsers();
     } catch (err) {
       console.error('Erreur:', err);
@@ -290,7 +270,7 @@ const UsersManagementPage = () => {
                     Rôle
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-medium text-slate-grey uppercase tracking-wider">
-                    Date d'inscription
+                    Date d&apos;inscription
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-medium text-slate-grey uppercase tracking-wider">
                     Statut
@@ -309,7 +289,7 @@ const UsersManagementPage = () => {
                           <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                           </svg>
-                          <p className="text-slate-grey mb-2">L'endpoint utilisateurs n'est pas encore configuré.</p>
+                          <p className="text-slate-grey mb-2">L&apos;endpoint utilisateurs n&apos;est pas encore configuré.</p>
                           <p className="text-sm text-slate-grey">Ajoutez les routes API pour /api/auth/users/ dans votre backend.</p>
                         </div>
                       ) : (
@@ -435,7 +415,7 @@ const UsersManagementPage = () => {
               Confirmer la suppression
             </h3>
             <p className="text-slate-grey mb-6">
-              Êtes-vous sûr de vouloir supprimer l'utilisateur "{deleteModal.user?.username}" ?
+              Êtes-vous sûr de vouloir supprimer l&apos;utilisateur &quot;{deleteModal.user?.username}&quot; ?
               Cette action est irréversible.
             </p>
             <div className="flex gap-3 justify-end">
@@ -477,7 +457,7 @@ const UsersManagementPage = () => {
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-shadow-grey mb-1">
-                  Nom d'utilisateur *
+                  Nom d&apos;utilisateur *
                 </label>
                 <input
                   type="text"
@@ -623,7 +603,7 @@ const UsersManagementPage = () => {
             ) : (
               <form onSubmit={handleInviteUser} className="space-y-4">
                 <p className="text-sm text-slate-grey">
-                  Générez un lien d'accès sécurisé à usage unique valable 7 jours. Le membre pourra choisir son mot de passe lors de la création de son compte.
+                  Générez un lien d&apos;accès sécurisé à usage unique valable 7 jours. Le membre pourra choisir son mot de passe lors de la création de son compte.
                 </p>
 
                 <div>

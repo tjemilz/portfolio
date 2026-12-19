@@ -50,12 +50,12 @@ export default function BioPage() {
               
               <div className="space-y-6 text-slate-grey font-light leading-relaxed">
                 <p>
-                  Moi, c'est <span className="text-accent font-medium">Emilien</span>, photographe amateur. 
-                  Ma passion pour la photographie a commencé grâce au club INTv et j'en suis maintenant fan.
+                  Moi, c&apos;est <span className="text-accent font-medium">Emilien</span>, photographe amateur. 
+                  Ma passion pour la photographie a commencé grâce au club INTv et j&apos;en suis maintenant fan.
                 </p>
                 
                 <p>
-                  Mon approche photographique s'inspire de ce que je vois et qui me communique des émotions. 
+                  Mon approche photographique s&apos;inspire de ce que je vois et qui me communique des émotions. 
                   Je cherche à capturer la <span className="text-space-indigo font-medium">beauté de ce monde</span>.
                 </p>
                 
@@ -68,7 +68,7 @@ export default function BioPage() {
               {/* Quote */}
               <blockquote className="mt-12 pl-6 border-l-2 border-accent">
                 <p className="font-serif text-xl text-shadow-grey italic">
-                  "La photographie est une brève complicité entre la prévoyance et le hasard."
+                  &quot;La photographie est une brève complicité entre la prévoyance et le hasard.&quot;
                 </p>
                 <cite className="mt-3 block text-sm text-slate-grey not-italic">
                   — John Stuart Mill
@@ -96,8 +96,8 @@ export default function BioPage() {
                 Mes outils de création
               </h3>
               <p className="mt-6 text-slate-grey font-light leading-relaxed">
-                Un bon équipement ne fait pas le photographe, mais il permet d'exprimer pleinement sa vision. 
-                Voici ce qui m'accompagne sur le terrain.
+                Un bon équipement ne fait pas le photographe, mais il permet d&apos;exprimer pleinement sa vision. 
+                Voici ce qui m&apos;accompagne sur le terrain.
               </p>
             </div>
             
@@ -144,7 +144,7 @@ export default function BioPage() {
           </h3>
           <p className="mt-6 text-slate-grey max-w-xl mx-auto font-light">
             Pour toute question, collaboration ou simplement pour échanger autour de la photographie, 
-            n'hésitez pas à me contacter.
+            n&apos;hésitez pas à me contacter.
           </p>
           
           <a 

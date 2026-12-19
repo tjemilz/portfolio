@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AdminLayout from '../AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const GalleriesManagementPage = () => {
   const [galleries, setGalleries] = useState([]);
@@ -13,36 +13,24 @@ const GalleriesManagementPage = () => {
   const [filterVisibility, setFilterVisibility] = useState('all');
   const [deleteModal, setDeleteModal] = useState({ open: false, gallery: null });
 
-  useEffect(() => {
-    fetchGalleries();
-  }, []);
-
-  const fetchGalleries = async () => {
+  async function fetchGalleries() {
     try {
-      const response = await fetch(buildApiUrl('/api/galleries/'), {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Erreur lors de la récupération des galeries');
-      }
-
-      const data = await response.json();
-      setGalleries(data.results || data);
+      setGalleries(await fetchAll('/api/galleries/'));
       setLoading(false);
     } catch (err) {
       console.error('Erreur:', err);
       setError(err.message);
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    fetchGalleries();
+  }, []);
 
   const handleDelete = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -61,7 +49,7 @@ const GalleriesManagementPage = () => {
 
   const handleToggleFeatured = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/toggle_featured/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/toggle_featured/`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -76,7 +64,7 @@ const GalleriesManagementPage = () => {
 
   const handleToggleNavbar = async (gallery) => {
     try {
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallery.slug}/toggle_navbar/`), {
+      const response = await apiFetch(`/api/galleries/${gallery.slug}/toggle_navbar/`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -427,7 +415,7 @@ const GalleriesManagementPage = () => {
               Confirmer la suppression
             </h3>
             <p className="text-slate-grey mb-6">
-              Êtes-vous sûr de vouloir supprimer la galerie "{deleteModal.gallery?.name}" ?
+              Êtes-vous sûr de vouloir supprimer la galerie &quot;{deleteModal.gallery?.name}&quot; ?
               Cette action est irréversible.
             </p>
             <div className="flex gap-3 justify-end">

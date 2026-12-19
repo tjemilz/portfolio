@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from 'react';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch } from '@/app/lib/apiUtils';
 
 /**
  * ImageUploader Component
@@ -134,7 +134,7 @@ export default function ImageUploader({
       // Update all files to uploading status
       setFiles(prev => prev.map(f => ({ ...f, status: 'uploading' })));
       
-      const response = await fetch(buildApiUrl(`/api/galleries/${gallerySlug}/upload/`), {
+      const response = await apiFetch(`/api/galleries/${gallerySlug}/upload/`, {
         method: 'POST',
         credentials: 'include',
         body: formData,

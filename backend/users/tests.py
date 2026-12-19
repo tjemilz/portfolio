@@ -79,8 +79,8 @@ class SecurityAndAuthTests(TestCase):
     def test_login_sets_httponly_cookies(self):
         """Verify login returns user data and sets HttpOnly JWT cookies."""
         response = self.client.post('/api/auth/login/', {
-            'username': 'admin_test',
-            'password': 'AdminPassword123!'
+            'username': 'private_test',
+            'password': 'UserPassword123!'
         })
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         
@@ -90,7 +90,7 @@ class SecurityAndAuthTests(TestCase):
         
         access_cookie = response.cookies['access_token']
         self.assertTrue(access_cookie['httponly'])
-        self.assertEqual(access_cookie['samesite'], 'Lax')
+        self.assertEqual(access_cookie['samesite'], 'Strict')
         self.assertEqual(access_cookie['path'], '/')
         
         refresh_cookie = response.cookies['refresh_token']
@@ -100,8 +100,8 @@ class SecurityAndAuthTests(TestCase):
     def test_authenticated_route_with_cookie(self):
         """Verify endpoints authenticate automatically via access_token cookie."""
         login_res = self.client.post('/api/auth/login/', {
-            'username': 'admin_test',
-            'password': 'AdminPassword123!'
+            'username': 'private_test',
+            'password': 'UserPassword123!'
         })
         access_token = login_res.cookies['access_token'].value
         
@@ -110,7 +110,7 @@ class SecurityAndAuthTests(TestCase):
         client.cookies['access_token'] = access_token
         me_res = client.get('/api/auth/me/')
         self.assertEqual(me_res.status_code, status.HTTP_200_OK)
-        self.assertEqual(me_res.data['username'], 'admin_test')
+        self.assertEqual(me_res.data['username'], 'private_test')
 
     def test_admin_only_endpoints_reject_regular_users(self):
         """Verify non-admin users cannot access administrative endpoints."""
@@ -130,18 +130,14 @@ class SecurityAndAuthTests(TestCase):
         self.assertEqual(invite_res.status_code, status.HTTP_403_FORBIDDEN)
         
         # Try managing groups
-        groups_res = client.post('/api/groups/', {'name': 'HackedGroup'})
+        groups_res = client.post('/api/galleries/groups/', {'name': 'HackedGroup'})
         self.assertEqual(groups_res.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_invitation_lifecycle(self):
         """Verify admin can invite and recipient can accept and receive login cookies."""
-        # Admin logs in and invites
-        login_res = self.client.post('/api/auth/login/', {
-            'username': 'admin_test',
-            'password': 'AdminPassword123!'
-        })
+        # Admin (MFA session simulated) invites
         admin_client = APIClient()
-        admin_client.cookies['access_token'] = login_res.cookies['access_token'].value
+        admin_client.force_authenticate(user=self.admin)
         
         invite_res = admin_client.post('/api/auth/invite/', {
             'email': 'invited@example.com',

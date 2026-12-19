@@ -11,7 +11,13 @@ function AcceptInvitationForm() {
   const searchParams = useSearchParams();
   const { checkAuth, isAuthenticated } = useAuth();
   
-  const token = searchParams.get('token');
+  // Token in the URL fragment (never sent to the server or written to access logs);
+  // ?token= kept for links generated before v3
+  const [token] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const fromHash = new URLSearchParams(window.location.hash.slice(1)).get('token');
+    return fromHash || searchParams.get('token');
+  });
   
   const [formData, setFormData] = useState({
     first_name: '',
@@ -55,13 +61,19 @@ function AcceptInvitationForm() {
     setLoading(true);
 
     try {
-      await authApi.acceptInvitation({
+      const result = await authApi.acceptInvitation({
         invitation_token: token,
         password: formData.password,
         password_confirm: formData.password_confirm,
         first_name: formData.first_name,
         last_name: formData.last_name,
       });
+
+      // Administrators set up two-factor authentication at their first login
+      if (result.mfa_setup_required) {
+        router.push('/login?redirect=/admin');
+        return;
+      }
 
       setSuccess(true);
       await checkAuth();
@@ -84,9 +96,9 @@ function AcceptInvitationForm() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h1 className="font-serif text-2xl text-space-indigo mb-2">Jeton d'invitation manquant</h1>
+          <h1 className="font-serif text-2xl text-space-indigo mb-2">Jeton d&apos;invitation manquant</h1>
           <p className="text-slate-grey text-sm mb-6">
-            Ce lien est incomplet. Veuillez cliquer sur le lien d'invitation complet qui vous a été transmis.
+            Ce lien est incomplet. Veuillez cliquer sur le lien d&apos;invitation complet qui vous a été transmis.
           </p>
           <Link
             href="/login"

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import AdminLayout from './AdminLayout';
-import { buildApiUrl } from '@/app/lib/apiUtils';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 
 const AdminDashboardPage = () => {
   const [stats, setStats] = useState({
@@ -15,34 +15,25 @@ const AdminDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [recentActivity, setRecentActivity] = useState([]);
 
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
+  async function fetchStats() {
     try {
       const headers = {
         'Content-Type': 'application/json',
       };
 
       // Fetch galleries
-      const galleriesRes = await fetch(buildApiUrl('/api/galleries/'), {
-        credentials: 'include',
-        headers,
-      });
-      const galleriesData = await galleriesRes.json();
-      const galleries = galleriesData.results || galleriesData;
+      const galleries = await fetchAll('/api/galleries/');
 
       // Fetch users (admin only endpoint)
       let usersCount = 0;
       try {
-        const usersRes = await fetch(buildApiUrl('/api/auth/users/'), {
+        const usersRes = await apiFetch('/api/auth/users/', {
           credentials: 'include',
           headers,
         });
         if (usersRes.ok) {
           const usersData = await usersRes.json();
-          usersCount = usersData.results?.length || usersData.length || 0;
+          usersCount = usersData.count ?? usersData.length ?? 0;
         }
       } catch (e) {
         console.log('Users endpoint not available');
@@ -55,7 +46,7 @@ const AdminDashboardPage = () => {
       // Fetch print requests count
       let pendingPrintRequestsCount = 0;
       try {
-        const printRequestsRes = await fetch(buildApiUrl('/api/galleries/print-requests/pending/'), {
+        const printRequestsRes = await apiFetch('/api/galleries/print-requests/pending/', {
           credentials: 'include',
           headers,
         });
@@ -80,7 +71,11 @@ const AdminDashboardPage = () => {
       console.error('Erreur lors de la récupération des statistiques:', err);
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
 
   const statCards = [
     {
@@ -144,7 +139,7 @@ const AdminDashboardPage = () => {
     <AdminLayout>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-space-indigo">Dashboard</h1>
-        <p className="text-slate-grey mt-1">Bienvenue dans le panel d'administration</p>
+        <p className="text-slate-grey mt-1">Bienvenue dans le panel d&apos;administration</p>
       </div>
 
       {/* Stats Grid */}
@@ -215,7 +210,7 @@ const AdminDashboardPage = () => {
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
               </svg>
-              Gérer les demandes d'impression
+              Gérer les demandes d&apos;impression
             </a>
           </div>
         </div>
@@ -224,7 +219,7 @@ const AdminDashboardPage = () => {
           <h2 className="text-lg font-semibold text-space-indigo mb-4">Informations système</h2>
           <div className="space-y-4">
             <div className="flex justify-between items-center py-2 border-b border-slate-grey/10">
-              <span className="text-slate-grey">Version de l'application</span>
+              <span className="text-slate-grey">Version de l&apos;application</span>
               <span className="font-medium text-space-indigo">1.0.0</span>
             </div>
             <div className="flex justify-between items-center py-2 border-b border-slate-grey/10">

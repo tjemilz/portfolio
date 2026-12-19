@@ -13,7 +13,13 @@ from .views import (
     ChangePasswordView,
     UserListView,
     UserDetailView,
-    CreateUserView
+    CreateUserView,
+    CSRFTokenView,
+    LogoutAllView,
+    MFAVerifyView,
+    MFASetupView,
+    MFAConfirmView,
+    MFARecoveryCodesView,
 )
 
 urlpatterns = [
@@ -21,6 +27,12 @@ urlpatterns = [
     path('login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'),
     path('logout/', LogoutView.as_view(), name='logout'),
+    path('logout-all/', LogoutAllView.as_view(), name='logout_all'),
+    path('csrf/', CSRFTokenView.as_view(), name='csrf'),
+    path('mfa/verify/', MFAVerifyView.as_view(), name='mfa_verify'),
+    path('mfa/setup/', MFASetupView.as_view(), name='mfa_setup'),
+    path('mfa/confirm/', MFAConfirmView.as_view(), name='mfa_confirm'),
+    path('mfa/recovery-codes/', MFARecoveryCodesView.as_view(), name='mfa_recovery_codes'),
     
     # Authenticated User Profile Operations
     path('me/', MeView.as_view(), name='me'),

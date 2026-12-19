@@ -6,9 +6,39 @@ from django.core.validators import MinValueValidator
 
 
 def get_image_upload_path(instance, filename):
-    """Generates unique file path for uploaded images."""
-    ext = filename.split('.')[-1]
+    """Random name; the extension is set by galleries.images from the detected format."""
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else 'jpg'
     return f"galleries/images/{uuid.uuid4().hex}.{ext}"
+
+
+def _is_admin(user):
+    return bool(user and user.is_authenticated and user.is_admin_user)
+
+
+class GalleryQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Single source of truth for gallery read access."""
+        if _is_admin(user):
+            return self
+        public = models.Q(visibility=Gallery.Visibility.PUBLIC)
+        if not user or not user.is_authenticated:
+            return self.filter(public)
+        return self.filter(public | models.Q(allowed_groups__members=user)).distinct()
+
+
+class ImageQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """An image is visible if one of its galleries is visible to the user."""
+        if _is_admin(user):
+            return self
+        return self.filter(galleries__in=Gallery.objects.visible_to(user)).distinct()
+
+    def downloadable_by(self, user):
+        """Originals are only exposed through galleries that allow downloads."""
+        if _is_admin(user):
+            return self
+        galleries = Gallery.objects.visible_to(user).filter(allow_download=True)
+        return self.filter(galleries__in=galleries).distinct()
 
 
 class AccessGroup(models.Model):
@@ -71,6 +101,8 @@ class Gallery(models.Model):
     event_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    objects = GalleryQuerySet.as_manager()
+
     class Meta:
         ordering = ['display_order', '-created_at']
         verbose_name = "Galerie"
@@ -78,7 +110,12 @@ class Gallery(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            base = slugify(self.title)[:190] or 'galerie'
+            slug, n = base, 1
+            while Gallery.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                n += 1
+                slug = f"{base}-{n}"
+            self.slug = slug
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -107,6 +144,8 @@ class Image(models.Model):
     display_order = models.PositiveIntegerField(default=0)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
+    objects = ImageQuerySet.as_manager()
+
     class Meta:
         ordering = ['display_order', '-uploaded_at']
         verbose_name = "Image"
@@ -121,11 +160,15 @@ class Image(models.Model):
 
     @property
     def image_url(self):
-        return self.secure_url
+        return f"{self.secure_url}?size=display"
 
     @property
     def thumbnail_url(self):
-        return self.secure_url
+        return f"{self.secure_url}?size=thumb"
+
+    def variant_name(self, size):
+        """Storage path of a resized WebP variant (see galleries.images)."""
+        return f"variants/{self.id.hex}_{size}.webp"
 
 
 class PrintSize(models.TextChoices):

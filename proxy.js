@@ -1,17 +1,17 @@
 import { NextResponse } from 'next/server';
 
 /**
- * Next.js Edge Middleware for server-side route protection.
- * Prevents unauthorized clients from accessing administration paths.
+ * Next.js proxy (formerly middleware): UX-only redirect for /admin.
+ * Real authorization is enforced by the Django API.
  */
-export function middleware(request) {
+export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith('/admin')) {
-    const accessToken = request.cookies.get('access_token')?.value;
-    const refreshToken = request.cookies.get('refresh_token')?.value;
+    // The refresh cookie is scoped to /api/auth/, so rely on the non-sensitive session hint
+    const hasSession = request.cookies.has('access_token') || request.cookies.has('session_hint');
 
-    if (!accessToken && !refreshToken) {
+    if (!hasSession) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);

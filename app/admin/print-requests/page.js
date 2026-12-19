@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import AdminLayout from '../AdminLayout';
+import { apiFetch, fetchAll, errorMessage } from '@/app/lib/apiUtils';
 import Image from 'next/image';
 
 const STATUS_COLORS = {
@@ -29,29 +30,20 @@ export default function PrintRequestsPage() {
     fetchRequests();
   }, []);
 
-  const fetchRequests = async () => {
+  async function fetchRequests() {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/`,
-        {
-          credentials: 'include',
-        }
-      );
-      const data = await response.json();
-      // S'assurer que requests est toujours un tableau
-      setRequests(Array.isArray(data) ? data : (data.results || []));
+      setRequests(await fetchAll('/api/galleries/print-requests/'));
     } catch (err) {
       console.error('Erreur lors du chargement des demandes:', err);
       setRequests([]); // Initialiser avec un tableau vide en cas d'erreur
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const updateStatus = async (requestId, newStatus) => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/${requestId}/`,
+      const response = await apiFetch(`/api/galleries/print-requests/${requestId}/`,
         {
           method: 'PATCH',
           credentials: 'include',
@@ -80,8 +72,7 @@ export default function PrintRequestsPage() {
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/print-requests/${requestId}/`,
+      const response = await apiFetch(`/api/galleries/print-requests/${requestId}/`,
         {
           method: 'DELETE',
           credentials: 'include',
@@ -119,7 +110,7 @@ export default function PrintRequestsPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-serif font-bold text-space-indigo">
-            Demandes d'impression
+            Demandes d&apos;impression
           </h1>
           
           <div className="flex gap-2">

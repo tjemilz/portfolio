@@ -16,7 +16,6 @@ router = DefaultRouter()
 router.register(r'galleries/images', ImageViewSet, basename='image')
 router.register(r'galleries/print-requests', PrintRequestViewSet, basename='print-request')
 router.register(r'galleries/groups', AccessGroupViewSet, basename='gallery-group')
-router.register(r'groups', AccessGroupViewSet, basename='group')
 router.register(r'galleries', GalleryViewSet, basename='gallery')
 
 urlpatterns = [

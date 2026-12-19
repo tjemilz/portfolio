@@ -3,7 +3,6 @@ Django settings for core project.
 """
 
 import os
-import sys
 import platform
 from pathlib import Path
 from datetime import timedelta
@@ -31,10 +30,29 @@ except ImportError:
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production')
-DEBUG = config('DEBUG', default=True, cast=bool)
+from django.core.exceptions import ImproperlyConfigured
+
+DEBUG = config('DEBUG', default=False, cast=bool)
+SECRET_KEY = config('SECRET_KEY', default='')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('SECRET_KEY must be set when DEBUG is False.')
+    SECRET_KEY = 'django-insecure-local-development-only'
+elif not DEBUG and (SECRET_KEY.startswith('django-insecure') or len(SECRET_KEY) < 50):
+    raise ImproperlyConfigured('SECRET_KEY is a placeholder or too short (50+ random characters required).')
+
+# Fernet key encrypting admin TOTP secrets at rest
+TOTP_ENCRYPTION_KEY = config('TOTP_ENCRYPTION_KEY', default='')
+if not TOTP_ENCRYPTION_KEY and not DEBUG:
+    raise ImproperlyConfigured('TOTP_ENCRYPTION_KEY must be set when DEBUG is False.')
+MFA_ISSUER = config('MFA_ISSUER', default='Still24')
+
+# Separate key so that rotating one does not silently reuse the other
+JWT_SIGNING_KEY = config('JWT_SIGNING_KEY', default='') or SECRET_KEY
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='http://localhost,http://localhost:3000', cast=Csv())
+DJANGO_ADMIN_ENABLED = config('DJANGO_ADMIN_ENABLED', default=False, cast=bool)
 
 # Application definition
 INSTALLED_APPS = [
@@ -98,7 +116,13 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': config('SQLITE_PATH', default=str(BASE_DIR / 'db.sqlite3')),
+        'OPTIONS': {
+            # WAL lets readers proceed during writes; busy timeout avoids "database is locked"
+            'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
+            'timeout': 20,
+            'transaction_mode': 'IMMEDIATE',
+        },
     }
 }
 
@@ -145,18 +169,20 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer']
+    + (['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
 }
 
 # JWT Configuration
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=config('JWT_ACCESS_TOKEN_LIFETIME', default=60, cast=int)),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=config('JWT_ACCESS_TOKEN_LIFETIME', default=15, cast=int)),
     'REFRESH_TOKEN_LIFETIME': timedelta(minutes=config('JWT_REFRESH_TOKEN_LIFETIME', default=1440, cast=int)),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
     
     'ALGORITHM': 'HS256',
-    'SIGNING_KEY': SECRET_KEY,
+    'SIGNING_KEY': JWT_SIGNING_KEY,
     
     'AUTH_HEADER_TYPES': ('Bearer',),
     'AUTH_HEADER_NAME': 'HTTP_AUTHORIZATION',
@@ -167,31 +193,38 @@ SIMPLE_JWT = {
 # JWT Cookie Configuration
 JWT_AUTH_COOKIE = 'access_token'
 JWT_AUTH_REFRESH_COOKIE = 'refresh_token'
-JWT_AUTH_SAMESITE = 'Lax'
+JWT_AUTH_SAMESITE = 'Strict'
+JWT_COOKIE_SECURE = config('JWT_COOKIE_SECURE', default=not DEBUG, cast=bool)
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:3000,http://127.0.0.1:3000', cast=Csv())
 CORS_ALLOW_CREDENTIALS = True
 
 # Security Settings
+# TLS ends at Cloudflare, which redirects to HTTPS; Django only sees the tunnel's HTTP
 SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)
+SILENCED_SYSTEM_CHECKS = ['security.W008']
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=False, cast=bool)
-CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=False, cast=bool)
+SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=not DEBUG, cast=bool)
+CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=not DEBUG, cast=bool)
 SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = False  # Allows frontend reading CSRF if needed
-SESSION_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_HTTPONLY = False  # Double-submit: the frontend reads it and echoes X-CSRFToken
+SESSION_COOKIE_SAMESITE = 'Strict'
+CSRF_COOKIE_SAMESITE = 'Strict'
 
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
-SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=0, cast=int)
+SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=0 if DEBUG else 31536000, cast=int)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
 SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=False, cast=bool)
+
+# Next.js on-demand revalidation of cached public pages
+FRONTEND_REVALIDATE_URL = config('FRONTEND_REVALIDATE_URL', default='')
+REVALIDATE_SECRET = config('REVALIDATE_SECRET', default='')
 
 # NTFY Notifications
 NTFY_ENABLED = config('NTFY_ENABLED', default=False, cast=bool)
@@ -206,11 +239,19 @@ AXES_COOLOFF_TIME = timedelta(minutes=config('AXES_COOLOFF_MINUTES', default=15,
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
 AXES_ENABLE_ACCESS_FAILURE_LOG = True
+# X-Real-IP is overwritten by Nginx with the resolved client address; client-sent
+# CF-Connecting-IP / X-Forwarded-For values could be spoofed to dodge the lockout
 AXES_IPWARE_META_PRECEDENCE_ORDER = (
-    'HTTP_CF_CONNECTING_IP',
-    'HTTP_X_FORWARDED_FOR',
+    'HTTP_X_REAL_IP',
     'REMOTE_ADDR',
 )
+
+# Upload limits (Nginx also caps the body at client_max_body_size)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 50
+IMAGE_MAX_UPLOAD_BYTES = config('IMAGE_MAX_UPLOAD_BYTES', default=25 * 1024 * 1024, cast=int)
+IMAGE_MAX_PIXELS = config('IMAGE_MAX_PIXELS', default=100_000_000, cast=int)
 
 # Logging Configuration
 def get_logging_handlers():
@@ -301,6 +342,11 @@ LOGGING = {
             'propagate': False,
         },
         'galleries': {
+            'handlers': get_logger_handlers(),
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'audit': {
             'handlers': get_logger_handlers(),
             'level': 'INFO',
             'propagate': False,

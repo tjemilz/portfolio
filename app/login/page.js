@@ -4,11 +4,14 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../providers/AuthProvider';
+import MfaFlow from '../components/auth/MfaFlow';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, isAuthenticated, loading: authLoading } = useAuth();
+  const { login, completeLogin, isAuthenticated, loading: authLoading } = useAuth();
+  // { mode: 'verify' | 'setup', ticket } while an admin completes the second factor
+  const [mfaStep, setMfaStep] = useState(null);
   
   const [formData, setFormData] = useState({
     username: '',
@@ -18,7 +21,9 @@ function LoginForm() {
   const [error, setError] = useState('');
   
   // Redirect to galleries by default, or to the specified redirect URL
-  const redirectUrl = searchParams.get('redirect') || '/galleries';
+  // Only same-site paths: '//evil.com' or 'https://evil.com' would be an open redirect
+  const requested = searchParams.get('redirect') || '';
+  const redirectUrl = /^\/(?![/\\])/.test(requested) ? requested : '/galleries';
 
   // Redirect if already authenticated (only after auth check is complete)
   useEffect(() => {
@@ -42,15 +47,20 @@ function LoginForm() {
     setError('');
 
     try {
-      await login(formData.username, formData.password);
-      // La redirection sera gérée par le useEffect quand isAuthenticated devient true
+      const data = await login(formData.username, formData.password);
+      if (data.mfa_required || data.mfa_setup_required) {
+        setMfaStep({ mode: data.mfa_required ? 'verify' : 'setup', ticket: data.mfa_token });
+        setFormData({ username: formData.username, password: '' });
+        setLoading(false);
+      }
+      // Otherwise the useEffect redirects once isAuthenticated becomes true
     } catch (err) {
       setError(err.message || 'Erreur de connexion. Veuillez réessayer.');
       setLoading(false);
     }
   };
 
-  if (authLoading) {
+  if (authLoading && !mfaStep) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="w-10 h-10 border-2 border-accent/20 border-t-accent rounded-full animate-spin"></div>
@@ -67,15 +77,23 @@ function LoginForm() {
             <span className="font-serif text-3xl text-space-indigo">Still24</span>
           </Link>
           <h1 className="mt-8 font-serif text-2xl text-space-indigo">
-            Connexion
+            {mfaStep ? 'Double authentification' : 'Connexion'}
           </h1>
           <p className="mt-2 text-slate-grey font-light">
-            Accédez à vos galeries privées
+            {mfaStep ? 'Vérification de votre identité' : 'Accédez à vos galeries privées'}
           </p>
         </div>
         
         {/* Form Card */}
         <div className="bg-white p-8 rounded-sm shadow-sm border border-slate-grey/10">
+          {mfaStep ? (
+            <MfaFlow
+              mode={mfaStep.mode}
+              ticket={mfaStep.ticket}
+              onSuccess={(user) => { setMfaStep(null); completeLogin(user); }}
+              onCancel={() => setMfaStep(null)}
+            />
+          ) : (
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-sm">
@@ -85,7 +103,7 @@ function LoginForm() {
             
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-shadow-grey mb-2">
-                Nom d'utilisateur
+                Nom d&apos;utilisateur
               </label>
               <input
                 id="username"
@@ -135,6 +153,7 @@ function LoginForm() {
               )}
             </button>
           </form>
+          )}
         </div>
         
         {/* Footer */}

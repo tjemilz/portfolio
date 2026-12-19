@@ -48,49 +48,69 @@ function clearUser() {
   localStorage.removeItem('user');
 }
 
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+let csrfPromise = null;
+
+function readCookie(name) {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+/**
+ * Returns the CSRF token (double-submit cookie), fetching it once if missing.
+ */
+async function getCsrfToken() {
+  const existing = readCookie('csrftoken');
+  if (existing) return existing;
+  if (!csrfPromise) {
+    csrfPromise = fetch(`${API_BASE_URL}/api/auth/csrf/`, { credentials: 'include' })
+      .finally(() => { csrfPromise = null; });
+  }
+  await csrfPromise;
+  return readCookie('csrftoken');
+}
+
+/**
+ * Low-level request: same-origin credentials, JSON by default, CSRF header on unsafe methods.
+ */
+async function rawFetch(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = { ...options.headers };
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (options.body && !isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (UNSAFE_METHODS.has(method)) {
+    const token = await getCsrfToken();
+    if (token) headers['X-CSRFToken'] = token;
+  }
+  return fetch(url, { ...options, method, headers, credentials: 'include' });
+}
+
 /**
  * Attempt to refresh the access token via secure HttpOnly cookie
  */
 async function refreshAccessToken() {
-  const response = await fetch(`${API_BASE_URL}/api/auth/refresh/`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
+  const response = await rawFetch(`${API_BASE_URL}/api/auth/refresh/`, { method: 'POST' });
   if (!response.ok) {
     clearUser();
     throw new Error('Token refresh failed');
   }
-
   return response.json();
 }
 
+const AUTH_ENDPOINTS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout', '/api/auth/mfa/'];
+
 /**
- * Main fetch wrapper with automatic credentials and single-flight token refresh
+ * Main fetch wrapper: credentials, CSRF and single-flight token refresh on 401.
+ * Every call to the Django API must go through here.
  */
-async function apiFetch(endpoint, options = {}) {
+export async function apiFetch(endpoint, options = {}) {
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+  let response = await rawFetch(url, options);
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...options.headers,
-  };
-
-  let response = await fetch(url, {
-    credentials: 'include',
-    ...options,
-    headers,
-  });
-
-  // Handle 401 Unauthorized with token refresh mutex
-  const isAuthEndpoint =
-    endpoint.includes('/api/auth/login') ||
-    endpoint.includes('/api/auth/refresh') ||
-    endpoint.includes('/api/auth/logout');
-
+  const isAuthEndpoint = AUTH_ENDPOINTS.some((p) => endpoint.includes(p));
   if (response.status === 401 && !isAuthEndpoint) {
     if (!isRefreshing) {
       isRefreshing = true;
@@ -98,28 +118,65 @@ async function apiFetch(endpoint, options = {}) {
         await refreshAccessToken();
         isRefreshing = false;
         onRefreshed(null);
-      } catch (err) {
+      } catch {
         isRefreshing = false;
+        const err = new Error('Session expired. Please login again.');
         onRefreshed(err);
         clearUser();
-        throw new Error('Session expired. Please login again.');
+        return response;
       }
     } else {
-      // Wait for concurrent refresh to complete
-      await new Promise((resolve, reject) => {
-        subscribeTokenRefresh((err) => (err ? reject(err) : resolve()));
-      });
+      try {
+        await new Promise((resolve, reject) => {
+          subscribeTokenRefresh((err) => (err ? reject(err) : resolve()));
+        });
+      } catch {
+        return response;
+      }
     }
-
-    // Replay request with updated cookies
-    response = await fetch(url, {
-      credentials: 'include',
-      ...options,
-      headers,
-    });
+    response = await rawFetch(url, options);
   }
 
   return response;
+}
+
+/**
+ * Fetches every page of a paginated DRF list (admin screens need complete lists).
+ * Follows `next` as a same-origin relative path; capped to avoid runaway loops.
+ */
+export async function fetchAll(endpoint, { maxPages = 100 } = {}) {
+  const separator = endpoint.includes('?') ? '&' : '?';
+  let next = `${endpoint}${separator}page_size=100`;
+  const items = [];
+  for (let page = 0; next && page < maxPages; page += 1) {
+    const response = await apiFetch(next);
+    if (!response.ok) {
+      const error = new Error(`HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    const data = await response.json();
+    if (Array.isArray(data)) return data;
+    items.push(...(data.results || []));
+    if (!data.next) break;
+    const url = new URL(data.next, window.location.origin);
+    next = `${url.pathname}${url.search}`;
+  }
+  return items;
+}
+
+/**
+ * Extracts a readable message from a DRF error response.
+ */
+export async function errorMessage(response, fallback = 'Une erreur est survenue') {
+  try {
+    const data = await response.json();
+    if (typeof data === 'string') return data;
+    const first = data.detail || data.error || Object.values(data)[0];
+    return Array.isArray(first) ? first.join(' ') : (first || fallback);
+  } catch {
+    return fallback;
+  }
 }
 
 // ============================================
@@ -141,9 +198,52 @@ export const authApi = {
       throw new Error(error.detail || error.error || 'Login failed');
     }
 
+    // Admins receive an MFA ticket instead of a session at this step
     const data = await response.json();
-    setUser(data.user);
+    if (data.user) setUser(data.user);
     return data;
+  },
+
+  /**
+   * MFA steps (admins): verify a code, or enrol (setup -> confirm)
+   */
+  async mfa(step, payload) {
+    const response = await apiFetch(`/api/auth/mfa/${step}/`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || 'Vérification impossible');
+    }
+    if (data.user) setUser(data.user);
+    return data;
+  },
+
+  async regenerateRecoveryCodes(code) {
+    const response = await apiFetch('/api/auth/mfa/recovery-codes/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || data.error || 'Code invalide');
+    return data;
+  },
+
+  async getRecoveryCodesStatus() {
+    const response = await apiFetch('/api/auth/mfa/recovery-codes/');
+    if (!response.ok) throw new Error('Statut indisponible');
+    return response.json();
+  },
+
+  /**
+   * Revoke every session of the current user (all devices)
+   */
+  async logoutAll() {
+    const response = await apiFetch('/api/auth/logout-all/', { method: 'POST' });
+    clearUser();
+    if (!response.ok) throw new Error('Impossible de fermer les sessions');
+    return response.json();
   },
 
   /**
@@ -151,13 +251,7 @@ export const authApi = {
    */
   async logout() {
     try {
-      await fetch(`${API_BASE_URL}/api/auth/logout/`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      await apiFetch('/api/auth/logout/', { method: 'POST' });
     } finally {
       clearUser();
     }
@@ -216,8 +310,9 @@ export const authApi = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Password change failed');
+      const error = await response.json().catch(() => ({}));
+      const fieldError = error.old_password || error.new_password || error.new_password_confirm;
+      throw new Error(error.detail || (Array.isArray(fieldError) ? fieldError.join(' ') : fieldError) || 'Échec du changement de mot de passe');
     }
 
     return response.json();
@@ -431,9 +526,8 @@ export const imagesApi = {
     formData.append('file', imageFile);
     if (metadata.title) formData.append('title', metadata.title);
 
-    const response = await fetch(`${API_BASE_URL}/api/galleries/images/`, {
+    const response = await apiFetch('/api/galleries/images/', {
       method: 'POST',
-      credentials: 'include',
       body: formData,
     });
 
@@ -480,12 +574,8 @@ export const imagesApi = {
    * Download multiple images as a ZIP file
    */
   async downloadMultiple(imageIds) {
-    const response = await fetch(`${API_BASE_URL}/api/galleries/images/download_multiple/`, {
+    const response = await apiFetch('/api/galleries/images/download_multiple/', {
       method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({ image_ids: imageIds }),
     });
 
@@ -533,10 +623,3 @@ export function getMediaUrl(path) {
   if (path.startsWith('http')) return path;
   return `${MEDIA_URL}/${path.replace(/^\//, '')}`;
 }
-
-export default {
-  auth: authApi,
-  galleries: galleriesApi,
-  images: imagesApi,
-  getMediaUrl,
-};

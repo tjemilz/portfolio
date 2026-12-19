@@ -1,310 +1,235 @@
-# 📖 Guide d'Exploitation & Déploiement : Still24 Portfolio
+# Guide d'exploitation : Still24 Portfolio (v3)
 
-Ce guide détaille la mise en service, l'exploitation quotidienne, les procédures de mise à jour ciblée ou globale, ainsi que les bonnes pratiques de sauvegarde pour le portfolio **Still24**.
+Mise en service, exploitation courante, mises à jour et sauvegardes.
 
 ---
 
-## 🏗️ 1. Architecture de la Stack
-
-L'application repose sur une architecture 3-tiers conteneurisée :
+## 1. Architecture
 
 ```mermaid
 flowchart LR
-    Browser["Client Web (Navigateur)"]
-    Nginx["Nginx (Reverse Proxy :80)"]
-    Next["Frontend Next.js 15 (:3000)"]
-    Django["Backend Django REST (:8000)"]
-    Storage[("Volumes : db.sqlite3, media, logs")]
+    Browser["Navigateur"]
+    CF["Cloudflare Tunnel (cloudflared sur l'hôte)"]
+    Nginx["Nginx (127.0.0.1:80)"]
+    Next["Next.js 16 (:3000)"]
+    Django["Django 6 / Gunicorn (:8000)"]
+    Storage[("backend/data (SQLite), backend/media, logs")]
 
-    Browser -->|HTTP/HTTPS| Nginx
-    Nginx -->|/ /admin /galleries| Next
+    Browser --> CF --> Nginx
+    Nginx -->|/ et pages| Next
     Nginx -->|/api/ /static/| Django
+    Next -->|données publiques, en interne| Django
     Django -->|X-Accel-Redirect /internal-media/| Nginx
-    Nginx -->|Distribution directe| Storage
+    Django -->|revalidation| Next
     Django <--> Storage
 ```
 
-- **Reverse Proxy Nginx :** Point d'entrée unique. Gère les certificats SSL, le rate-limiting anti-bruteforce (`zone=login_limit`), le routage vers Next.js et Django, et sert les fichiers médias protégés à haute vitesse via `X-Accel-Redirect`.
-- **Frontend Next.js 15 :** Interface utilisateur en App Router avec rendu hybride. Protégé côté serveur par [`middleware.js`](file:///home/emilz/Documents/Perso/portfolio/middleware.js) qui valide les cookies `HttpOnly`.
-- **Backend Django (Gunicorn) :** API REST sécurisée, modèle utilisateur UUID ([`CustomUser`](file:///home/emilz/Documents/Perso/portfolio/backend/users/models.py)), gestion des droits d'accès aux galeries privées ([`AccessGroup`](file:///home/emilz/Documents/Perso/portfolio/backend/galleries/models.py)).
+- **Nginx** : seul point d'entrée, écoute uniquement sur `127.0.0.1:80`, derrière cloudflared. Il assure :
+  - les en-têtes de sécurité (CSP, HSTS) ;
+  - le rate-limit sur la connexion, le MFA, l'API et le rendu des galeries ;
+  - le service des photos via `X-Accel-Redirect`.
+
+  `/media/galleries/` et `/internal/` sont inaccessibles depuis l'extérieur.
+- **Next.js** :
+  - Accueil et galeries publiques : rendus côté serveur et mis en cache (5 min). Le backend déclenche une régénération immédiate dès qu'une galerie ou une image change.
+  - Galeries privées et admin : rendus dans le navigateur.
+  - `proxy.js` redirige vers `/login` sans cookie de session. C'est une aide d'ergonomie : l'autorisation réelle est faite par l'API.
+- **Django** : API REST, JWT en cookies HttpOnly, CSRF, TOTP obligatoire pour les administrateurs, journal d'audit. L'admin Django n'est plus exposé.
+- **Photos** : chaque image existe en trois versions :
+  - miniature WebP 480 px (`?size=thumb`) ;
+  - affichage WebP 1600 px (`?size=display`) ;
+  - original, servi seulement si la galerie autorise le téléchargement.
+
+  Les variantes ne contiennent pas d'EXIF (pas de GPS).
 
 ---
 
-## 🚀 2. Premier Lancement (Initialisation de Zéro)
+## 2. Premier lancement
 
-À exécuter lors de la première installation sur le serveur (ou après une réinstallation complète).
-
-### Étape 2.1 : Préparer les Fichiers d'Environnement
-
-Créez le fichier `.env` à la racine du projet (s'il n'existe pas déjà) :
+### 2.1 Fichier `.env`
 
 ```bash
-cp .env.example .env 2>/dev/null || cat << 'EOF' > .env
-# Configuration Django
-DJANGO_SECRET_KEY=cle_secrete_longue_et_aleatoire_a_generer_ici
-BACKEND_ALLOWED_HOSTS=localhost,127.0.0.1,still24.fr,api.still24.fr
-CORS_ALLOWED_ORIGINS=http://localhost:3000,https://still24.fr
-
-# URLs Publiques Next.js
-NEXT_PUBLIC_API_URL=https://still24.fr
-NEXT_PUBLIC_MEDIA_URL=https://still24.fr/media
-
-# Notifications de Sécurité (Ntfy)
-NTFY_ENABLED=True
-NTFY_SERVER_URL=https://ntfy.sh
-NTFY_TOPIC_SUCCESS=still24-login-success
-NTFY_TOPIC_FAILED=still24-login-failed
-EOF
+cp .env.example .env
+chmod 600 .env
 ```
 
-> [!TIP]
-> Pour générer une clé secrète Django aléatoire et robuste en ligne de commande :
-> ```bash
-> python3 -c "import secrets; print(secrets.token_urlsafe(50))"
-> ```
+Remplacez chaque `change-me`. Ces variables sont obligatoires : sans elles, `docker compose` refuse de démarrer.
 
-### Étape 2.2 : Préparer les Répertoires et Permissions
+| Variable | Génération |
+| :--- | :--- |
+| `SECRET_KEY` | `python3 -c "import secrets; print(secrets.token_urlsafe(64))"` |
+| `JWT_SIGNING_KEY` | idem (clé distincte) |
+| `TOTP_ENCRYPTION_KEY` | `python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
+| `REVALIDATE_SECRET` | `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 
-Créez les dossiers hôtes nécessaires pour les volumes persistants et les logs Wazuh/monitoring :
+> [!WARNING]
+> Ne perdez pas `TOTP_ENCRYPTION_KEY`. Elle chiffre les secrets TOTP : sans elle, chaque admin doit être réinitialisé avec `reset_mfa`.
+> Changer `JWT_SIGNING_KEY` déconnecte tout le monde.
+> `.env` ne doit jamais être commité (le hook pre-commit le bloque).
+
+À adapter aussi : `BACKEND_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` et `CORS_ALLOWED_ORIGINS` (`https://still24.fr`). Variables `NEXT_PUBLIC_*` : elles sont intégrées au build, donc tout changement impose de reconstruire le frontend.
+
+### 2.2 Dossiers
+
+Les conteneurs tournent en utilisateur non root, uid 1000.
 
 ```bash
-# Créer les dossiers de stockage et de logs
-mkdir -p logs/nginx logs/backend
-mkdir -p backend/media/galleries/images
-mkdir -p backend/staticfiles
-
-# Assurer les droits d'écriture
-chmod -R 755 logs
-chmod -R 775 backend/media
+mkdir -p backend/data backend/media logs/nginx logs/backend
+sudo chown -R 1000:1000 backend/data backend/media logs/backend
 ```
 
-### Étape 2.3 : Construire et Lancer la Stack Docker
+### 2.3 Construction et démarrage
 
 ```bash
-# 1. Construction des images (Next.js & Django)
-docker compose build
-
-# 2. Lancement en arrière-plan
-docker compose up -d
+docker compose up -d --build
+docker compose ps          # backend « healthy », frontend et nginx « Up »
 ```
 
-### Étape 2.4 : Vérifier l'État des Services
+Au démarrage, `entrypoint.sh` lance successivement `migrate`, `collectstatic` et `create_default_galleries`, puis Gunicorn.
 
-Vérifiez que les trois conteneurs sont au statut `Up` (et `healthy` pour le backend) :
+### 2.4 Premier administrateur
 
 ```bash
-docker compose ps
+docker compose exec backend python manage.py create_admin --username <nom> --email <email>
 ```
 
-Affichage attendu :
-```
-NAME                 STATUS                    PORTS
-portfolio-backend    Up (healthy)              8000/tcp
-portfolio-frontend   Up                        3000/tcp
-portfolio-nginx      Up                        0.0.0.0:80->80/tcp
-```
+Le mot de passe est demandé de façon interactive. Il ne passe donc jamais par la ligne de commande ni par l'historique du shell.
 
-### Étape 2.5 : Créer l'Administrateur Initial & les Galeries par Défaut
-
-Une fois les conteneurs démarrés, initialisez le compte d'administration principal et les galeries système :
-
-```bash
-# 1. Création de votre compte superadministrateur
-docker compose exec backend python manage.py create_admin \
-  --username emilien \
-  --email "admin@still24.fr" \
-  --password "VotreMotDePasseTresSecurise123"
-
-# 2. Création des galeries par défaut (dont la galerie Best-Of)
-docker compose exec backend python manage.py create_default_galleries
-```
-
-🎉 **Félicitations !** Votre site est maintenant 100% opérationnel :
-- Site public : `http://localhost` (ou `https://still24.fr`)
-- Espace administration : `http://localhost/admin`
+À la première connexion sur `/login`, le site impose l'enrôlement TOTP :
+1. Scanner le QR code avec une application d'authentification.
+2. Saisir le code affiché.
+3. Télécharger les 10 codes de secours et les conserver hors ligne.
 
 ---
 
-## 🔄 3. Exploitation Quotidienne (Lancements Suivants)
+## 3. Migration depuis la v2
 
-Une fois initialisé, le projet se gère avec des commandes simples et idempotentes.
-
-### Démarrage & Arrêt
+À faire une seule fois, sur le serveur.
 
 ```bash
-# Démarrer tous les services en tâche de fond
-docker compose up -d
-
-# Arrêter les services proprement (en préservant les données)
-docker compose stop
-
-# Redémarrer l'ensemble de la stack
-docker compose restart
-
-# Arrêter et supprimer les conteneurs (les volumes et la base sont préservés)
 docker compose down
+
+# 1. Sauvegarde complète (voir section 6)
+
+# 2. La base quitte backend/db.sqlite3 pour backend/data/
+mkdir -p backend/data
+mv backend/db.sqlite3 backend/data/db.sqlite3
+sudo chown -R 1000:1000 backend/data backend/media logs/backend
+
+# 3. Compléter .env avec les nouvelles variables
+#    (JWT_SIGNING_KEY, TOTP_ENCRYPTION_KEY, REVALIDATE_SECRET), et renommer
+#    DJANGO_SECRET_KEY en SECRET_KEY avec une nouvelle valeur (voir 2.1)
+
+# 4. Construire et démarrer (applique les migrations MFA)
+docker compose up -d --build
+
+# 5. Générer les variantes WebP des photos existantes (--force corrige aussi les
+#    dimensions des photos tournées par EXIF, utilisées par la grille)
+docker compose exec backend python manage.py generate_thumbnails --force
 ```
 
-### Surveillance des Logs en Temps Réel
+Les nouvelles clés de signature invalident toutes les sessions v2 : chacun devra se reconnecter, et chaque administrateur passera par l'enrôlement TOTP. Les liens d'invitation v2 encore en attente ne fonctionnent plus : renvoyez-les depuis l'admin.
 
-```bash
-# Tous les logs combinés
-docker compose logs -f
-
-# Logs spécifiques du backend Django (tentatives de connexion, auth Wazuh)
-docker compose logs -f backend
-
-# Logs spécifiques de Nginx (requêtes HTTP, X-Accel-Redirect)
-docker compose logs -f nginx
-
-# Logs spécifiques du frontend Next.js
-docker compose logs -f frontend
-```
-
-### Lancement en Mode Développement Local (Sans Docker)
-
-Si vous souhaitez coder en direct sur votre machine :
-
-1. **Terminal 1 - Backend Django :**
-   ```bash
-   cd backend
-   source venv/bin/activate
-   python manage.py runserver 8000
-   ```
-
-2. **Terminal 2 - Frontend Next.js :**
-   ```bash
-   # À la racine du projet
-   npm run dev
-   ```
-   *(Next.js proxifie automatiquement `/api/*` vers `http://127.0.0.1:8000` grâce au bloc `rewrites` dans `next.config.mjs`)*.
+Les anciens conteneurs `portfolio-*` sont remplacés automatiquement par `docker compose up`.
 
 ---
 
-## 🛠️ 4. Procédures de Mise à Jour
-
-Selon l'ampleur de vos modifications, plusieurs méthodes permettent d'appliquer les mises à jour sans interrompre inutilement les services.
-
-### Option A : Mise à Jour Ciblée du Frontend (React / Next.js)
-
-À utiliser lors d'ajouts de composants, modifications CSS ou refonte de pages :
+## 4. Exploitation courante
 
 ```bash
-# 1. Reconstruire uniquement l'image frontend
-docker compose build frontend
-
-# 2. Recréer le conteneur frontend à chaud (temps d'arrêt < 2 secondes)
-docker compose up -d --no-deps frontend
+docker compose up -d                 # démarrer
+docker compose restart               # redémarrer
+docker compose down                  # arrêter (données préservées)
+docker compose logs -f backend       # logs (backend, frontend, nginx)
 ```
 
-### Option B : Mise à Jour Ciblée du Backend (Django / API)
+Le code Python est intégré à l'image : toute modification du backend impose de la reconstruire.
 
-À utiliser lors de modifications des vues, des modèles ou des règles de sécurité :
+### Mode développement (sans Docker)
 
 ```bash
-# 1. Reconstruire l'image backend
-docker compose build backend
+# Terminal 1
+cd backend && source venv/bin/activate
+DEBUG=True python manage.py runserver 8000
 
-# 2. Redémarrer le backend (les migrations s'exécutent automatiquement via entrypoint.sh)
-docker compose up -d --no-deps backend
-
-# 3. Vérifier les logs pour confirmer l'application des migrations
-docker compose logs backend --tail 30
+# Terminal 2 (Node >= 22.18)
+npm run dev
 ```
 
-### Option C : Mise à Jour Complète du Site (Déploiement Global)
+Avec `DEBUG=True`, les clés `SECRET_KEY` et `TOTP_ENCRYPTION_KEY` ont des valeurs de développement. Sans Nginx, les photos protégées renvoient un corps vide (X-Accel-Redirect).
 
-À utiliser après un `git pull` avec modifications combinées frontend et backend :
+### Tests et contrôles
+
+Les tests ne sont pas inclus dans l'image : lancez-les en local.
 
 ```bash
-# 1. Sauvegarder impérativement la base avant mise à jour majeure
-cp backend/db.sqlite3 "backend/db.sqlite3.backup_$(date +%Y%m%d_%H%M%S)"
-
-# 2. Reconstruire toutes les images sans cache
-docker compose build --no-cache
-
-# 3. Relancer la stack complète
-docker compose up -d
-
-# 4. Nettoyer les anciennes images orphelines pour libérer de l'espace disque
-docker image prune -f
+cd backend && DEBUG=True venv/bin/python manage.py test users galleries
+npm run lint && npm run build
 ```
 
 ---
 
-## 📦 5. Mise à Jour des Dépendances
+## 5. Mises à jour
 
-### Mettre à Jour les Packages Backend (Python)
+```bash
+# Frontend seul
+docker compose build frontend && docker compose up -d --no-deps frontend
 
-1. Mettez à jour le fichier [`backend/requirements.txt`](file:///home/emilz/Documents/Perso/portfolio/backend/requirements.txt).
-2. Lancez le rebuild du backend :
-   ```bash
-   docker compose build --no-cache backend
-   docker compose up -d backend
-   ```
+# Backend seul (les migrations s'appliquent au démarrage)
+docker compose build backend && docker compose up -d --no-deps backend
 
-### Mettre à Jour les Packages Frontend (Node / npm)
+# Tout (après un git pull) : sauvegarder d'abord
+docker compose up -d --build && docker image prune -f
+```
 
-1. Mettez à jour [`package.json`](file:///home/emilz/Documents/Perso/portfolio/package.json) ou lancez :
-   ```bash
-   corepack npm install <package>@latest
-   ```
-2. Reconstruisez le conteneur frontend :
-   ```bash
-   docker compose build --no-cache frontend
-   docker compose up -d frontend
-   ```
+Les dépendances sont épinglées dans `backend/requirements.txt` et `package-lock.json`. Après modification, reconstruisez l'image concernée et relancez les tests.
 
 ---
 
-## 💾 6. Stratégie de Sauvegarde & Restauration
+## 6. Sauvegarde et restauration
 
-### Sauvegarde Complète (Recommandé avant toute mise en production)
-
-Exécutez ce script de sauvegarde rapide :
+La base est en mode WAL : un simple `cp` pendant que le site tourne peut produire une copie incohérente. Utilisez l'API de sauvegarde SQLite :
 
 ```bash
 BACKUP_DIR="backups/$(date +%Y%m%d_%H%M%S)"
-mkdir -p "$BACKUP_DIR"
+mkdir -p "$BACKUP_DIR" && chmod 700 "$BACKUP_DIR"
 
-# 1. Sauvegarde de la base de données SQLite
-docker compose exec -T backend python manage.py dumpdata > "$BACKUP_DIR/db_dump.json"
-cp backend/db.sqlite3 "$BACKUP_DIR/db.sqlite3"
+docker compose exec -T backend python -c "
+import sqlite3
+src = sqlite3.connect('/app/data/db.sqlite3')
+dst = sqlite3.connect('/app/data/backup.sqlite3')
+src.backup(dst); dst.close(); src.close()"
+mv backend/data/backup.sqlite3 "$BACKUP_DIR/db.sqlite3"
 
-# 2. Sauvegarde des photos et médias
-tar -czf "$BACKUP_DIR/media_backup.tar.gz" backend/media/
-
-# 3. Sauvegarde de la configuration
+tar -czf "$BACKUP_DIR/media.tar.gz" backend/media/
 cp .env "$BACKUP_DIR/.env"
-cp docker-compose.yml "$BACKUP_DIR/docker-compose.yml"
-
-echo "✅ Sauvegarde terminée avec succès dans : $BACKUP_DIR"
 ```
 
-### Procédure de Restauration (Rollback en Cas de Problème)
+> [!CAUTION]
+> Une sauvegarde contient des données personnelles (emails, hashes de mots de passe) et les secrets du `.env`. Stockez-la chiffrée et hors du dépôt git : `backups/` est ignoré, ne forcez jamais son ajout.
+
+Restauration :
 
 ```bash
-# 1. Arrêter la stack
 docker compose down
-
-# 2. Restaurer la base SQLite et les médias
-cp backups/DATE_DU_BACKUP/db.sqlite3 backend/db.sqlite3
-tar -xzf backups/DATE_DU_BACKUP/media_backup.tar.gz -C .
-
-# 3. Relancer les conteneurs
+cp backups/<date>/db.sqlite3 backend/data/db.sqlite3
+rm -f backend/data/db.sqlite3-wal backend/data/db.sqlite3-shm
+tar -xzf backups/<date>/media.tar.gz -C .
+sudo chown -R 1000:1000 backend/data backend/media
 docker compose up -d
 ```
 
 ---
 
-## 📋 7. Aide-Mémoire des Commandes Utiles
+## 7. Aide-mémoire
 
 | Action | Commande |
 | :--- | :--- |
-| **Créer / Réinitialiser un admin** | `docker compose exec backend python manage.py create_admin --username <nom> --password "<mdp>"` |
-| **Créer les galeries par défaut** | `docker compose exec backend python manage.py create_default_galleries` |
-| **Exécuter les tests de sécurité** | `docker compose exec backend python manage.py test users galleries` |
-| **Accéder au shell Django** | `docker compose exec backend python manage.py shell` |
-| **Inspecter le conteneur en bash** | `docker compose exec backend /bin/bash` |
-| **Recharger Nginx sans coupure** | `docker compose exec nginx nginx -s reload` |
-| **Vérifier l'espace disque Docker** | `docker system df` |
+| Créer un administrateur | `docker compose exec backend python manage.py create_admin --username <nom> --email <email>` |
+| Téléphone TOTP perdu | `docker compose exec backend python manage.py reset_mfa <nom>` (réenrôlement à la connexion suivante) |
+| Générer les variantes manquantes | `docker compose exec backend python manage.py generate_thumbnails` (`--force` pour tout régénérer) |
+| Importer des photos déposées sur disque | `docker compose exec backend python manage.py sync_galleries --dry-run` |
+| Débloquer un compte (django-axes) | `docker compose exec backend python manage.py axes_reset_username <nom>` |
+| Shell Django | `docker compose exec backend python manage.py shell` |
+| Recharger Nginx | `docker compose exec nginx nginx -s reload` |
+| Activer le hook anti-secrets (une fois par clone) | `git config core.hooksPath .githooks` |
