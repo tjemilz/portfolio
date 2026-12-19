@@ -128,13 +128,13 @@ export default function Lightbox({
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/98 flex items-center justify-center backdrop-blur-sm"
+      className="fixed inset-0 z-50 bg-ink flex items-center justify-center"
       onClick={onClose}
     >
       {/* Close button */}
       <button
         onClick={onClose}
-        className="absolute top-4 right-4 md:top-6 md:right-6 z-50 p-3.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 transition-all duration-200 touch-manipulation"
+        className="absolute top-4 right-4 md:top-6 md:right-6 z-50 p-3 border border-white/20 hover:border-white/60 transition-all duration-200 touch-manipulation"
         aria-label="Fermer"
       >
         <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,7 +149,7 @@ export default function Lightbox({
             e.stopPropagation();
             handleDownload();
           }}
-          className="absolute top-4 right-16 md:top-6 md:right-20 z-50 p-3.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 transition-all duration-200 touch-manipulation"
+          className="absolute top-4 right-16 md:top-6 md:right-20 z-50 p-3 border border-white/20 hover:border-white/60 transition-all duration-200 touch-manipulation"
           aria-label="Télécharger"
         >
           <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -164,7 +164,7 @@ export default function Lightbox({
           e.stopPropagation();
           onPrevious();
         }}
-        className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300 group"
+        className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-4 border border-white/15 hover:border-white/50 transition-all duration-300 group"
         aria-label="Image précédente"
       >
         <svg className="w-6 h-6 text-white transform group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -178,7 +178,7 @@ export default function Lightbox({
           e.stopPropagation();
           onNext();
         }}
-        className="absolute right-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300 group"
+        className="absolute right-6 top-1/2 -translate-y-1/2 z-50 p-4 border border-white/15 hover:border-white/50 transition-all duration-300 group"
         aria-label="Image suivante"
       >
         <svg className="w-6 h-6 text-white transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -215,14 +215,14 @@ export default function Lightbox({
       </div>
 
       {/* Image counter */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-sm tracking-widest font-light">
-        {currentIndex + 1} <span className="mx-2">/</span> {images.length}
+      <div className="label-caps absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50">
+        {String(currentIndex + 1).padStart(2, '0')} — {String(images.length).padStart(2, '0')}
       </div>
 
       {/* Image info */}
       {currentImage.title && (
         <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-center max-w-lg px-4">
-          <h3 className="font-serif text-lg">{currentImage.title}</h3>
+          <h3 className="label-caps text-white/80">{currentImage.title}</h3>
           {currentImage.description && (
             <p className="text-white/50 text-sm mt-2 font-light">{currentImage.description}</p>
           )}

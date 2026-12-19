@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { authApi } from '../../lib/api';
 
 const inputClass =
-  'w-full px-4 py-3 border border-graphite/20 text-ink text-center tracking-[0.3em] text-lg focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink';
+  'w-full px-4 py-3 border border-rule text-ink text-center tracking-[0.3em] text-lg focus:outline-none focus:border-ink';
 const buttonClass =
-  'w-full py-3 px-4 bg-ink text-white font-medium hover:bg-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  'w-full py-3 px-4 label-caps bg-ink text-paper hover:bg-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 
 function ErrorBox({ message }) {
   if (!message) return null;
@@ -115,7 +115,6 @@ export default function MfaFlow({ mode, ticket, onSuccess, onCancel }) {
           </p>
           {enrolment ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={enrolment.qr} alt="QR code de configuration" width={220} height={220} className="mx-auto" />
               <p className="text-center">
                 Saisie manuelle : <code className="font-mono text-ink break-all">{enrolment.secret}</code>

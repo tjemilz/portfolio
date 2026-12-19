@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { authApi } from '../lib/api';
 import { useAuth } from '../providers/AuthProvider';
 
@@ -90,7 +91,7 @@ function AcceptInvitationForm() {
   if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-paper py-12 px-4">
-        <div className="max-w-md w-full bg-white p-8 shadow-sm border border-graphite/10 text-center">
+        <div className="max-w-md w-full bg-white p-8 border border-rule text-center">
           <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -117,7 +118,7 @@ function AcceptInvitationForm() {
         {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
-            <span className="font-serif text-3xl text-ink">Still24</span>
+            <Image src="/logo.png" alt="Still24" width={357} height={200} className="mx-auto h-14 w-auto" />
           </Link>
           <h1 className="mt-6 font-serif text-2xl text-ink">
             Activation de votre compte
@@ -128,7 +129,7 @@ function AcceptInvitationForm() {
         </div>
 
         {/* Card */}
-        <div className="bg-white p-8 shadow-sm border border-graphite/10">
+        <div className="bg-white p-8 border border-rule">
           {success ? (
             <div className="text-center py-4">
               <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
@@ -158,7 +159,7 @@ function AcceptInvitationForm() {
                     id="first_name"
                     name="first_name"
                     type="text"
-                    className="w-full px-3.5 py-2.5 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink text-sm transition-colors"
+                    className="w-full px-3.5 py-2.5 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink text-sm transition-colors"
                     placeholder="Jean"
                     value={formData.first_name}
                     onChange={handleChange}
@@ -172,7 +173,7 @@ function AcceptInvitationForm() {
                     id="last_name"
                     name="last_name"
                     type="text"
-                    className="w-full px-3.5 py-2.5 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink text-sm transition-colors"
+                    className="w-full px-3.5 py-2.5 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink text-sm transition-colors"
                     placeholder="Dupont"
                     value={formData.last_name}
                     onChange={handleChange}
@@ -190,7 +191,7 @@ function AcceptInvitationForm() {
                   type="password"
                   required
                   autoComplete="new-password"
-                  className="w-full px-3.5 py-2.5 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink text-sm transition-colors"
+                  className="w-full px-3.5 py-2.5 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink text-sm transition-colors"
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
@@ -207,7 +208,7 @@ function AcceptInvitationForm() {
                   type="password"
                   required
                   autoComplete="new-password"
-                  className="w-full px-3.5 py-2.5 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink text-sm transition-colors"
+                  className="w-full px-3.5 py-2.5 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink text-sm transition-colors"
                   placeholder="••••••••"
                   value={formData.password_confirm}
                   onChange={handleChange}
@@ -217,7 +218,7 @@ function AcceptInvitationForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-ink text-white font-medium hover:bg-ink/85 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm mt-2"
+                className="w-full py-3 px-4 label-caps bg-ink text-paper hover:bg-ink/85 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm mt-2"
               >
                 {loading ? 'Activation en cours...' : 'Activer mon accès'}
               </button>

@@ -2,81 +2,47 @@
 
 import Link from 'next/link';
 import { GalleryGrid } from '../../components/galleries';
+import Label from '../../components/brand/Label';
+
+function formatDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+}
 
 /**
- * Gallery header and grid. Rendered on the server for public galleries
+ * Gallery "cover" header and grid. Rendered on the server for public galleries
  * (cached HTML) and on the client for private ones.
  */
 export default function GalleryView({ gallery, slug }) {
   const images = gallery?.images || [];
+  const type = gallery?.gallery_type && gallery.gallery_type !== 'OTHER' ? gallery.gallery_type : 'Collection';
+  const meta = [
+    `${images.length} photo${images.length > 1 ? 's' : ''}`,
+    formatDate(gallery?.event_date),
+    gallery?.visibility === 'PRIVATE' ? 'Collection privée' : null,
+  ].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-paper">
-      {/* Hero Section */}
-      <section className="pt-32 pb-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center">
-            {/* Breadcrumb */}
-            <nav className="mb-8">
-              <Link 
-                href="/galleries" 
-                className="inline-flex items-center gap-2 text-ink text-sm tracking-[0.2em] uppercase font-medium hover:text-graphite transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Galeries
-              </Link>
-            </nav>
-            
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-ink">
-              {gallery?.name || slug}
-            </h1>
-            
-            {gallery?.description && (
-              <p className="mt-6 text-lg md:text-xl text-graphite max-w-3xl mx-auto font-light leading-relaxed italic">
-                &ldquo;{gallery.description}&rdquo;
-              </p>
-            )}
-            
-            {/* Métadonnées */}
-            <div className="mt-8 flex items-center justify-center gap-6 text-sm text-graphite">
-              <span className="flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                {images?.length || 0} photos
-              </span>
-              {gallery?.visibility === 'PRIVATE' && (
-                <span className="flex items-center gap-2 text-ink">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                  </svg>
-                  Collection privée
-                </span>
-              )}
-              {gallery?.allow_download && (
-                <span className="flex items-center gap-2">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  Téléchargement autorisé
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="px-6 pb-24 pt-36 md:px-10 md:pt-44">
+      <div className="mx-auto max-w-7xl">
+        <header className="mx-auto max-w-4xl text-center">
+          <Link href="/galleries" className="label-caps link-rule text-graphite hover:text-ink">Collections</Link>
+          <p className="mt-10"><Label>{type}</Label></p>
+          <h1 className="mt-5 font-serif text-5xl leading-[1.05] md:text-7xl lg:text-8xl">{gallery?.name || slug}</h1>
+          {gallery?.description && (
+            <p className="mx-auto mt-8 max-w-2xl font-serif text-xl italic leading-relaxed text-graphite md:text-2xl">
+              {gallery.description}
+            </p>
+          )}
+          <div className="mx-auto mt-10 h-px w-16 bg-ink" />
+          <p className="label-caps mt-6 text-graphite">{meta.join(' · ')}</p>
+        </header>
 
-      {/* Ligne décorative */}
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="h-px bg-gradient-to-r from-transparent via-graphite/30 to-transparent"></div>
-      </div>
-
-      {/* Galerie d'images */}
-      <section className="py-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          {images && images.length > 0 ? (
+        <section className="mt-20 md:mt-24">
+          {images.length > 0 ? (
             <GalleryGrid
               images={images}
               gallerySlug={slug}
@@ -84,43 +50,16 @@ export default function GalleryView({ gallery, slug }) {
               allowDownload={gallery?.allow_download !== false}
             />
           ) : (
-            <div className="text-center py-24">
-              <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-graphite/10 flex items-center justify-center">
-                <svg className="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className="font-serif text-2xl text-ink mb-3">
-                Cette galerie est vide
-              </h3>
-              <p className="text-graphite mb-8">
-                Aucune photo n&apos;a encore été ajoutée à cette collection.
-              </p>
-              <Link
-                href="/galleries"
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-ink text-white rounded-full text-sm hover:bg-ink/85 transition-colors"
-              >
-                Voir d&apos;autres galeries
-              </Link>
-            </div>
+            <p className="py-20 text-center font-serif text-2xl italic text-graphite">
+              Cette collection ne contient pas encore de photographies.
+            </p>
           )}
-        </div>
-      </section>
+        </section>
 
-      {/* Navigation vers autres galeries */}
-      <section className="py-16 px-6 border-t border-graphite/20">
-        <div className="max-w-7xl mx-auto text-center">
-          <Link
-            href="/galleries"
-            className="inline-flex items-center gap-3 text-graphite hover:text-ink transition-colors group"
-          >
-            <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span className="font-medium">Voir toutes les galeries</span>
-          </Link>
-        </div>
-      </section>
+        <nav className="mt-24 border-t border-rule pt-12 text-center">
+          <Link href="/galleries" className="label-caps link-rule text-ink">Toutes les collections</Link>
+        </nav>
+      </div>
     </div>
   );
 }

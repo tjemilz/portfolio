@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuth } from '../providers/AuthProvider';
 import MfaFlow from '../components/auth/MfaFlow';
 
@@ -74,7 +75,7 @@ function LoginForm() {
         {/* Header */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-block">
-            <span className="font-serif text-3xl text-ink">Still24</span>
+            <Image src="/logo.png" alt="Still24" width={357} height={200} className="mx-auto h-14 w-auto" />
           </Link>
           <h1 className="mt-8 font-serif text-2xl text-ink">
             {mfaStep ? 'Double authentification' : 'Connexion'}
@@ -85,7 +86,7 @@ function LoginForm() {
         </div>
         
         {/* Form Card */}
-        <div className="bg-white p-8 shadow-sm border border-graphite/10">
+        <div className="bg-white p-8 border border-rule">
           {mfaStep ? (
             <MfaFlow
               mode={mfaStep.mode}
@@ -102,7 +103,7 @@ function LoginForm() {
             )}
             
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-ink mb-2">
+              <label htmlFor="username" className="label-caps mb-3 block text-graphite">
                 Nom d&apos;utilisateur
               </label>
               <input
@@ -111,7 +112,7 @@ function LoginForm() {
                 type="text"
                 autoComplete="username"
                 required
-                className="w-full px-4 py-3 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink transition-colors"
+                className="w-full px-4 py-3 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink transition-colors"
                 placeholder="Entrez votre identifiant"
                 value={formData.username}
                 onChange={handleChange}
@@ -119,7 +120,7 @@ function LoginForm() {
             </div>
             
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-ink mb-2">
+              <label htmlFor="password" className="label-caps mb-3 block text-graphite">
                 Mot de passe
               </label>
               <input
@@ -128,7 +129,7 @@ function LoginForm() {
                 type="password"
                 autoComplete="current-password"
                 required
-                className="w-full px-4 py-3 border border-graphite/20 text-ink placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:border-ink transition-colors"
+                className="w-full px-4 py-3 border border-rule text-ink placeholder-graphite/60 focus:outline-none focus:border-ink transition-colors"
                 placeholder="Entrez votre mot de passe"
                 value={formData.password}
                 onChange={handleChange}
@@ -138,7 +139,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-ink text-white font-medium hover:bg-ink/85 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ink disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full py-3 px-4 label-caps bg-ink text-paper hover:bg-ink/85 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? (
                 <span className="flex items-center justify-center">

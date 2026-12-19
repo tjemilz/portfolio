@@ -35,8 +35,8 @@ function ImageCard({
 
   if (hasError) {
     return (
-      <div style={{ aspectRatio: ratio }} className="relative w-full bg-graphite/10 flex items-center justify-center">
-        <p className="text-sm font-light text-graphite p-4">Image non disponible</p>
+      <div style={{ aspectRatio: ratio }} className="relative flex w-full items-center justify-center bg-rule/50">
+        <p className="label-caps p-4 text-graphite">Image indisponible</p>
       </div>
     );
   }
@@ -44,14 +44,13 @@ function ImageCard({
   return (
     <div
       style={{ aspectRatio: ratio }}
-      className={`
-        group relative w-full overflow-hidden cursor-pointer bg-graphite/10
-        ${isSelectionMode ? 'ring-2 ring-offset-2 transition-all' : ''}
-        ${isSelected ? 'ring-ink' : 'ring-transparent'}
-      `}
+      className={`group relative w-full cursor-pointer overflow-hidden bg-rule/50 outline-offset-4 ${
+        isSelectionMode && isSelected ? 'outline outline-1 outline-ink' : ''
+      }`}
       onClick={onClick}
       role="button"
       tabIndex={0}
+      aria-pressed={isSelectionMode ? isSelected : undefined}
       aria-label={isSelectionMode ? `Sélectionner ${altText}` : `Agrandir ${altText}`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -60,29 +59,6 @@ function ImageCard({
         }
       }}
     >
-      {isSelectionMode && (
-        <div
-          className="absolute top-3 left-3 z-20"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSelect?.();
-          }}
-        >
-          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-            isSelected ? 'bg-ink border-ink' : 'bg-white/90 border-graphite/50 hover:border-ink'
-          }`}>
-            {isSelected && (
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-          </div>
-        </div>
-      )}
-
-      {!isLoaded && <div className="absolute inset-0 bg-gray-200 animate-pulse" />}
-
-      {/* eslint-disable-next-line @next/next/no-img-element -- variants are already sized WebP */}
       <img
         src={thumbUrl(image)}
         srcSet={srcSet(image)}
@@ -93,38 +69,51 @@ function ImageCard({
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
-        className={`absolute inset-0 w-full h-full object-cover image-hover transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`image-hover absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isLoaded ? 'opacity-100' : 'opacity-0'} ${
+          isSelectionMode && !isSelected ? 'opacity-70' : ''
+        }`}
         onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
       />
 
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-500" />
-
-      {showMetadata && image.title && (
-        <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <h3 className="text-white text-sm font-medium truncate">{image.title}</h3>
-        </div>
+      {isSelectionMode && (
+        <span
+          className={`absolute left-3 top-3 z-10 flex h-5 w-5 items-center justify-center border transition-colors ${
+            isSelected ? 'border-ink bg-ink' : 'border-paper bg-paper/30'
+          }`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSelect?.();
+          }}
+          aria-hidden="true"
+        >
+          {isSelected && (
+            <svg className="h-3 w-3 text-paper" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="square" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          )}
+        </span>
       )}
 
-      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 flex gap-2">
-        {allowDownload && (
-          <button
-            onClick={handleDownload}
-            className="bg-white/95 rounded-full p-2.5 shadow-lg hover:bg-white transition-colors"
-            title="Télécharger"
-            aria-label="Télécharger"
-          >
-            <svg className="w-4 h-4 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-          </button>
-        )}
-        <div className="bg-white/95 rounded-full p-2.5 shadow-lg">
-          <svg className="w-4 h-4 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+      {showMetadata && image.title && (
+        <p className="label-caps absolute inset-x-0 bottom-0 bg-paper/90 px-4 py-3 text-ink opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+          {image.title}
+        </p>
+      )}
+
+      {allowDownload && !isSelectionMode && (
+        <button
+          type="button"
+          onClick={handleDownload}
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center bg-paper/90 text-ink opacity-0 transition-opacity duration-500 hover:bg-paper focus-visible:opacity-100 group-hover:opacity-100"
+          title="Télécharger"
+          aria-label={`Télécharger ${altText}`}
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="square" strokeWidth={1.25} d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
           </svg>
-        </div>
-      </div>
+        </button>
+      )}
     </div>
   );
 }

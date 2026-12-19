@@ -5,23 +5,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../providers/AuthProvider';
 
+const itemClass = 'block w-full px-5 py-2.5 text-left text-sm text-graphite transition-colors hover:bg-ink/[0.03] hover:text-ink';
+
 export default function UserMenu() {
-  const { user, isAuthenticated, isAdmin, logout, loading } = useAuth();
+  const { user, isAuthenticated, logout, loading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const router = useRouter();
+  const isAdmin = user?.role === 'ADMIN' || user?.is_superuser;
 
-  // Calculer isAdmin localement aussi
-  const userIsAdmin = user?.role === 'ADMIN' || user?.is_superuser;
-
-  // Fermer le menu si on clique en dehors
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
+      if (menuRef.current && !menuRef.current.contains(event.target)) setIsOpen(false);
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
@@ -32,145 +28,56 @@ export default function UserMenu() {
     router.push('/');
   };
 
-  if (loading) {
-    return (
-      <div className="w-8 h-8 rounded-full bg-graphite/20 animate-pulse" />
-    );
-  }
+  if (loading) return <span className="block h-3 w-16 bg-rule animate-pulse" />;
 
   if (!isAuthenticated) {
     return (
-      <Link 
-        href="/login"
-        className="flex items-center gap-2 text-graphite hover:text-ink transition-colors"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span className="hidden sm:inline">Connexion</span>
+      <Link href="/login" className="label-caps text-graphite transition-colors hover:text-ink">
+        Connexion
       </Link>
     );
   }
 
+  const name = user?.username || user?.email?.split('@')[0];
+
   return (
     <div className="relative" ref={menuRef}>
-      {/* Bouton utilisateur */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-graphite hover:text-ink transition-colors focus:outline-none"
+        aria-expanded={isOpen}
+        className="label-caps flex items-center gap-2 text-graphite transition-colors hover:text-ink"
       >
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-medium ${userIsAdmin ? 'bg-ink' : 'bg-ink'}`}>
-          {user?.username?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
-        </div>
-        <span className="hidden sm:inline text-sm font-medium">
-          {user?.username || user?.email?.split('@')[0]}
-        </span>
-        <svg 
-          xmlns="http://www.w3.org/2000/svg" 
-          className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
-          fill="none" 
-          viewBox="0 0 24 24" 
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        {name}
+        <svg className={`h-3 w-3 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path strokeLinecap="square" strokeWidth={1.5} d="M6 9l6 6 6-6" />
         </svg>
       </button>
 
-      {/* Menu déroulant */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white shadow-lg border border-graphite/20 py-2 z-50">
-          {/* En-tête du menu */}
-          <div className="px-4 py-3 border-b border-graphite/10">
-            <p className="text-sm font-medium text-ink">{user?.username}</p>
-            <p className="text-xs text-graphite">{user?.email}</p>
-            {userIsAdmin && (
-              <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-ink/10 text-ink rounded-full">
-                Admin
-              </span>
-            )}
+        <div className="fade-in absolute left-0 z-50 mt-4 w-60 border border-rule bg-paper py-2 md:left-auto md:right-0">
+          <div className="border-b border-rule px-5 pb-3 pt-2">
+            <p className="text-sm text-ink">{user?.username}</p>
+            <p className="truncate text-xs text-graphite">{user?.email}</p>
           </div>
 
-          {/* Liens du menu */}
           <div className="py-2">
-            {/* Galleries privées */}
-            <Link
-              href="/galleries?filter=private"
-              className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              Mes galleries privées
+            <Link href="/galleries?filter=private" className={itemClass} onClick={() => setIsOpen(false)}>
+              Mes galeries privées
             </Link>
-
-            {/* Admin Panel - visible uniquement pour les admins */}
-            {userIsAdmin && (
+            {isAdmin && (
               <>
-                <div className="my-2 border-t border-graphite/10" />
-                <p className="px-4 py-1 text-xs font-semibold text-graphite/60 uppercase">Administration</p>
-                
-                <button
-                  onClick={() => {
-                    console.log('[UserMenu] Navigating to /admin');
-                    setIsOpen(false);
-                    router.push('/admin');
-                  }}
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors w-full text-left"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                  </svg>
-                  Dashboard
-                </button>
-                
-                <Link
-                  href="/admin/galleries"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  Gérer les galleries
-                </Link>
-                
-                <Link
-                  href="/admin/images"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                  </svg>
-                  Gérer les images
-                </Link>
-                
-                <Link
-                  href="/admin/users"
-                  className="flex items-center gap-3 px-4 py-2 text-sm text-graphite hover:bg-graphite/5 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-graphite/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                  Gérer les utilisateurs
-                </Link>
+                <p className="label-caps px-5 pb-1 pt-4 text-graphite/70">Administration</p>
+                <Link href="/admin" className={itemClass} onClick={() => setIsOpen(false)}>Tableau de bord</Link>
+                <Link href="/admin/galleries" className={itemClass} onClick={() => setIsOpen(false)}>Galeries</Link>
+                <Link href="/admin/images" className={itemClass} onClick={() => setIsOpen(false)}>Images</Link>
+                <Link href="/admin/users" className={itemClass} onClick={() => setIsOpen(false)}>Utilisateurs</Link>
               </>
             )}
           </div>
 
-          {/* Déconnexion */}
-          <div className="border-t border-graphite/10 pt-2">
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-3 w-full px-4 py-2 text-sm text-ink hover:bg-ink/5 transition-colors"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              Se déconnecter
-            </button>
+          <div className="border-t border-rule pt-2">
+            <button type="button" onClick={handleLogout} className={itemClass}>Se déconnecter</button>
           </div>
         </div>
       )}
