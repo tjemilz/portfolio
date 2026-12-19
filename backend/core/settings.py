@@ -222,6 +222,10 @@ SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=0 if DEBUG else 3153
 SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
 SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=False, cast=bool)
 
+# Next.js on-demand revalidation of cached public pages
+FRONTEND_REVALIDATE_URL = config('FRONTEND_REVALIDATE_URL', default='')
+REVALIDATE_SECRET = config('REVALIDATE_SECRET', default='')
+
 # NTFY Notifications
 NTFY_ENABLED = config('NTFY_ENABLED', default=False, cast=bool)
 NTFY_SERVER_URL = config('NTFY_SERVER_URL', default='https://ntfy.sh')

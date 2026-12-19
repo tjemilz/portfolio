@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useCallback, useState } from 'react';
+import { displayUrl, downloadFile, downloadName, originalUrl, thumbUrl } from '../../lib/images';
 import Image from 'next/image';
 
 /**
@@ -23,34 +24,9 @@ export default function Lightbox({
 
   const currentImage = images[currentIndex];
 
-  // Get thumbnail URL for quick preview
-  const getThumbnailUrl = () => {
-    if (currentImage.thumbnail_url) {
-      return currentImage.thumbnail_url;
-    }
-    if (currentImage.thumbnail) {
-      return currentImage.thumbnail;
-    }
-    return null;
-  };
-
-  // Get full resolution image URL
-  const getImageUrl = () => {
-    if (currentImage.secure_url) {
-      return currentImage.secure_url;
-    }
-    if (currentImage.image_url) {
-      return currentImage.image_url;
-    }
-    if (currentImage.filename && gallerySlug) {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
-      return `${apiUrl}/api/galleries/${gallerySlug}/images/${currentImage.filename}/`;
-    }
-    return currentImage.image || currentImage.src || '';
-  };
-
-  const thumbnailUrl = getThumbnailUrl();
-  const imageUrl = getImageUrl();
+  // Lightbox shows the 1600 px variant; the original is only fetched for downloads
+  const thumbnailUrl = thumbUrl(currentImage);
+  const imageUrl = displayUrl(currentImage);
 
   // Reset loading state when image changes
   useEffect(() => {
@@ -88,10 +64,7 @@ export default function Lightbox({
     const preloadImage = (index) => {
       if (index >= 0 && index < images.length) {
         const img = new window.Image();
-        const preloadUrl = images[index].secure_url || images[index].image_url || 
-          (images[index].filename && gallerySlug 
-            ? `${process.env.NEXT_PUBLIC_API_URL || ''}/api/galleries/${gallerySlug}/images/${images[index].filename}/`
-            : images[index].image || images[index].src);
+        const preloadUrl = displayUrl(images[index]);
         if (preloadUrl) img.src = preloadUrl;
       }
     };
@@ -147,16 +120,7 @@ export default function Lightbox({
   // Download handler
   const handleDownload = async () => {
     try {
-      const response = await fetch(imageUrl, { credentials: 'include' });
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = currentImage.filename || `image-${currentIndex + 1}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      await downloadFile(originalUrl(currentImage), downloadName(currentImage, `image-${currentIndex + 1}`));
     } catch (error) {
       console.error('Download failed:', error);
     }

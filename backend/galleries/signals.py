@@ -3,10 +3,11 @@ Signal handlers keeping image metadata and media files in sync with the database
 """
 
 from django.db import transaction
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 from django.core.files.images import get_image_dimensions
-from .models import Image
+from .models import Gallery, Image
+from .revalidation import schedule_revalidation
 
 
 @receiver(post_save, sender=Image)
@@ -27,3 +28,13 @@ def delete_image_files(sender, instance, **kwargs):
     from .images import delete_files, media_names
     names = media_names(instance)
     transaction.on_commit(lambda: delete_files(names))
+
+
+@receiver(post_save, sender=Gallery)
+@receiver(post_delete, sender=Gallery)
+@receiver(post_save, sender=Image)
+@receiver(post_delete, sender=Image)
+@receiver(m2m_changed, sender=Image.galleries.through)
+def refresh_public_pages(sender, **kwargs):
+    """Cached public pages (home, galleries) must reflect the change."""
+    transaction.on_commit(schedule_revalidation)
