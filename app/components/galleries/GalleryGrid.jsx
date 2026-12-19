@@ -12,6 +12,12 @@ const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false });
 const PrintRequestModal = dynamic(() => import('./PrintRequestModal'), { ssr: false });
 
 const PAGE = 24;
+
+// Width / height, clamped so a panorama or a very tall photo does not break a row
+function aspectRatio(image) {
+  const r = image.width && image.height ? image.width / image.height : 1.5;
+  return Math.min(Math.max(r, 0.5), 3);
+}
 const MAX_ZIP = 50;
 
 /**
@@ -242,12 +248,25 @@ export default function GalleryGrid({
         </div>
       )}
 
-      {/* Image grid: masonry columns keep each photo's real aspect ratio */}
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 md:gap-6 [&>*]:mb-4 md:[&>*]:mb-6">
-        {images.slice(0, visibleCount).map((image, index) => (
-          <ImageCard
+      {/*
+        Justified rows: each photo's width is proportional to its aspect ratio, so all
+        photos of a row share the same height and the row is filled edge to edge
+        (no gaps under landscape photos, no cropping). --row-h is the target height.
+        flex-grow is scaled by 100: a line whose factors sum below 1 would only
+        distribute that fraction of its free space (lone portrait not filling the row).
+      */}
+      <div className="flex flex-wrap gap-2 md:gap-3 [--row-h:130px] sm:[--row-h:200px] lg:[--row-h:240px]">
+        {images.slice(0, visibleCount).map((image, index) => {
+          const ratio = aspectRatio(image);
+          return (
+          <div
             key={image.id || index}
+            className="min-w-0 max-w-full"
+            style={{ flexGrow: ratio * 100, flexBasis: `calc(var(--row-h) * ${ratio})` }}
+          >
+          <ImageCard
             image={image}
+            ratio={ratio}
             onClick={() => isSelectionMode ? toggleImageSelection(image.id) : openLightbox(index)}
             priority={index < 3}
             allowDownload={allowDownload}
@@ -255,7 +274,11 @@ export default function GalleryGrid({
             isSelected={selectedImages.has(image.id)}
             onToggleSelect={() => toggleImageSelection(image.id)}
           />
-        ))}
+          </div>
+          );
+        })}
+        {/* Absorbs the free space of the last row so its photos keep the target height */}
+        <div aria-hidden="true" style={{ flexGrow: 1e9, flexBasis: 0 }} />
       </div>
       {visibleCount < images.length && <div ref={sentinelRef} aria-hidden="true" className="h-px" />}
 

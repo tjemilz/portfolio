@@ -1,26 +1,22 @@
 'use client';
 
-/**
- * GalleryGridSkeleton component displays loading placeholders
- * while the gallery images are being fetched.
- */
-export default function GalleryGridSkeleton({ 
-  count = 9, 
-  columns = { sm: 1, md: 2, lg: 3 } 
-}) {
+// Mixed landscape / portrait placeholders, laid out like the justified grid
+const RATIOS = [1.5, 0.67, 1.5, 1.33, 0.75, 1.5, 0.67, 1.78, 1.5];
+
+export default function GalleryGridSkeleton({ count = 9 }) {
   return (
-    <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="relative aspect-[3/4] bg-slate-grey/10 rounded-sm overflow-hidden"
-        >
-          {/* Animated shimmer effect */}
-          <div className="absolute inset-0 animate-pulse">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full animate-shimmer" />
-          </div>
-        </div>
-      ))}
+    <div className="flex flex-wrap gap-2 md:gap-3 [--row-h:130px] sm:[--row-h:200px] lg:[--row-h:240px]">
+      {Array.from({ length: count }).map((_, index) => {
+        const ratio = RATIOS[index % RATIOS.length];
+        return (
+          <div
+            key={index}
+            className="relative min-w-0 max-w-full bg-slate-grey/10 rounded-sm overflow-hidden animate-pulse"
+            style={{ flexGrow: ratio * 100, flexBasis: `calc(var(--row-h) * ${ratio})`, aspectRatio: ratio }}
+          />
+        );
+      })}
+      <div aria-hidden="true" style={{ flexGrow: 1e9, flexBasis: 0 }} />
     </div>
   );
 }

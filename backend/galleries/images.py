@@ -60,6 +60,11 @@ def generate_variants(image):
     """Write WebP variants without metadata (EXIF/GPS) next to the original."""
     with default_storage.open(image.file.name, 'rb') as fh, PILImage.open(fh) as src:
         src = ImageOps.exif_transpose(src)
+        # Images imported before v3 may have width/height swapped (EXIF rotation ignored):
+        # the grid layout relies on them, so keep them in sync with the displayed orientation
+        if image.pk and (image.width, image.height) != src.size:
+            type(image).objects.filter(pk=image.pk).update(width=src.size[0], height=src.size[1])
+            image.width, image.height = src.size
         if src.mode not in ('RGB', 'RGBA'):
             src = src.convert('RGBA' if 'A' in src.getbands() else 'RGB')
         for size, width in VARIANT_WIDTHS.items():

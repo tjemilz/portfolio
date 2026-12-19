@@ -15,7 +15,7 @@ from PIL import Image as PILImage
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from galleries.images import create_image
+from galleries.images import create_image, generate_variants
 from galleries.models import AccessGroup, Gallery, Image
 
 User = get_user_model()
@@ -166,3 +166,20 @@ class GallerySecurityTests(TestCase):
         counts = {g['slug']: g['image_count'] for g in res.data['results']}
         self.assertEqual(counts['public'], 1)
         self.assertNotIn('private', counts)
+
+    def test_variants_fix_dimensions_swapped_by_exif(self):
+        # Portrait photo stored as landscape pixels + EXIF orientation 6 (rotate 90°)
+        buf = io.BytesIO()
+        exif = PILImage.Exif()
+        exif[0x0112] = 6
+        PILImage.new('RGB', (800, 600)).save(buf, 'JPEG', exif=exif)
+        image = create_image(SimpleUploadedFile('p.jpg', buf.getvalue(), content_type='image/jpeg'),
+                             galleries=[self.public])
+        self.assertEqual((image.width, image.height), (600, 800))
+
+        # Simulate a v2 record whose dimensions ignored the EXIF rotation
+        Image.objects.filter(pk=image.pk).update(width=800, height=600)
+        image.refresh_from_db()
+        generate_variants(image)
+        image.refresh_from_db()
+        self.assertEqual((image.width, image.height), (600, 800))

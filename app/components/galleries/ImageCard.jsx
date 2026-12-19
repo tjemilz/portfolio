@@ -16,6 +16,7 @@ function ImageCard({
   isSelectionMode = false,
   isSelected = false,
   onToggleSelect,
+  ratio: forcedRatio,
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -30,11 +31,11 @@ function ImageCard({
   };
 
   const altText = image.title || image.alt || 'Photo de la galerie';
-  const ratio = image.width && image.height ? `${image.width} / ${image.height}` : '3 / 4';
+  const ratio = forcedRatio || (image.width && image.height ? `${image.width} / ${image.height}` : '3 / 2');
 
   if (hasError) {
     return (
-      <div style={{ aspectRatio: ratio }} className="relative bg-slate-grey/10 rounded-sm flex items-center justify-center">
+      <div style={{ aspectRatio: ratio }} className="relative w-full bg-slate-grey/10 rounded-sm flex items-center justify-center">
         <p className="text-sm font-light text-slate-grey p-4">Image non disponible</p>
       </div>
     );
@@ -44,7 +45,7 @@ function ImageCard({
     <div
       style={{ aspectRatio: ratio }}
       className={`
-        group relative overflow-hidden rounded-sm cursor-pointer bg-slate-grey/10 break-inside-avoid
+        group relative w-full overflow-hidden rounded-sm cursor-pointer bg-slate-grey/10
         ${isSelectionMode ? 'ring-2 ring-offset-2 transition-all' : ''}
         ${isSelected ? 'ring-accent' : 'ring-transparent'}
       `}
@@ -85,7 +86,7 @@ function ImageCard({
       <img
         src={thumbUrl(image)}
         srcSet={srcSet(image)}
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        sizes="(max-width: 640px) 60vw, 40vw"
         width={image.width || undefined}
         height={image.height || undefined}
         alt={altText}

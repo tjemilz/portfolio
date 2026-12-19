@@ -123,8 +123,9 @@ sudo chown -R 1000:1000 backend/data backend/media logs/backend
 # 4. Construire et démarrer (applique les migrations MFA)
 docker compose up -d --build
 
-# 5. Générer les variantes WebP des photos existantes
-docker compose exec backend python manage.py generate_thumbnails
+# 5. Générer les variantes WebP des photos existantes (--force corrige aussi les
+#    dimensions des photos tournées par EXIF, utilisées par la grille)
+docker compose exec backend python manage.py generate_thumbnails --force
 ```
 
 Les nouvelles clés de signature invalident toutes les sessions v2 : chacun devra se reconnecter, et chaque administrateur passera par l'enrôlement TOTP. Les liens d'invitation v2 encore en attente ne fonctionnent plus : renvoyez-les depuis l'admin.
