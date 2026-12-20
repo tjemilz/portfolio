@@ -107,7 +107,7 @@ const NewGalleryPage = () => {
     try {
       // Create FormData for multipart upload
       const data = new FormData();
-      data.append('name', formData.name);
+      data.append('title', formData.name);
       data.append('slug', formData.slug);
       data.append('description', formData.description);
       data.append('gallery_type', formData.gallery_type);
@@ -126,7 +126,7 @@ const NewGalleryPage = () => {
       
       // Add allowed groups
       formData.allowed_groups.forEach(groupId => {
-        data.append('allowed_groups', groupId);
+        data.append('allowed_group_ids', groupId);
       });
       
       // Add cover image if selected

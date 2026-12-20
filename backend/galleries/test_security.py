@@ -167,6 +167,26 @@ class GallerySecurityTests(TestCase):
         self.assertEqual(counts['public'], 1)
         self.assertNotIn('private', counts)
 
+    def test_admin_form_creates_private_gallery(self):
+        # Same multipart fields as app/admin/galleries/new/page.js
+        group = AccessGroup.objects.get(name='Family')
+        form = {
+            'title': 'Mariage Dupont', 'slug': 'mariage-dupont', 'description': '',
+            'gallery_type': 'MARIAGE', 'visibility': 'PRIVATE', 'is_featured': 'false',
+            'show_in_navbar': 'true', 'allow_download': 'true', 'display_order': '0',
+            'event_date': '2026-06-20', 'allowed_group_ids': [str(group.id)],
+        }
+        res = self.client_for(self.admin).post('/api/galleries/', form, format='multipart')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+        gallery = Gallery.objects.get(slug='mariage-dupont')
+        self.assertEqual(gallery.title, 'Mariage Dupont')
+        self.assertEqual(list(gallery.allowed_groups.all()), [group])
+
+        res = self.client_for(self.member).get('/api/galleries/mariage-dupont/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        res = self.client_for(self.stranger).get('/api/galleries/mariage-dupont/')
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
     def test_variants_fix_dimensions_swapped_by_exif(self):
         # Portrait photo stored as landscape pixels + EXIF orientation 6 (rotate 90°)
         buf = io.BytesIO()
