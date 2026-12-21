@@ -78,10 +78,12 @@ function LoginForm() {
             <Image src="/logo.png" alt="Still24" width={357} height={200} className="mx-auto h-14 w-auto" />
           </Link>
           <h1 className="mt-8 font-serif text-2xl text-ink">
-            {mfaStep ? 'Double authentification' : 'Connexion'}
+            {mfaStep ? 'Double authentification' : 'Espace proches'}
           </h1>
-          <p className="mt-2 text-graphite font-light">
-            {mfaStep ? 'Vérification de votre identité' : 'Accédez à vos galeries privées'}
+          <p className="mx-auto mt-3 max-w-sm text-graphite">
+            {mfaStep
+              ? 'Vérification de votre identité'
+              : 'Cet espace est réservé à mes proches : photos de famille et d\'événements, partagées sur invitation.'}
           </p>
         </div>
         
@@ -168,6 +170,11 @@ function LoginForm() {
             </svg>
             Retour au site
           </Link>
+          {!mfaStep && (
+            <p className="mt-6 text-sm text-graphite">
+              Vous cherchez mon travail&nbsp;? Toutes les séries publiques sont visibles sans compte.
+            </p>
+          )}
         </div>
       </div>
     </div>

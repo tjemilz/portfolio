@@ -33,7 +33,7 @@ export default function UserMenu() {
   if (!isAuthenticated) {
     return (
       <Link href="/login" className="label-caps text-graphite transition-colors hover:text-ink">
-        Connexion
+        Espace proches
       </Link>
     );
   }

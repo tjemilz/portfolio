@@ -26,7 +26,7 @@ export default function GalleryView({ gallery, slug }) {
   ].filter(Boolean);
 
   return (
-    <div className="px-6 pb-24 pt-36 md:px-10 md:pt-44">
+    <div className="px-6 pb-24 pt-32 md:px-10 md:pt-40">
       <div className="mx-auto max-w-7xl">
         <header className="mx-auto max-w-4xl text-center">
           <Link href="/galleries" className="label-caps link-rule text-graphite hover:text-ink">Collections</Link>

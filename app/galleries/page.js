@@ -44,7 +44,7 @@ function GalleriesContent() {
   const hasPrivate = galleries.some((g) => g.visibility === 'PRIVATE');
 
   return (
-    <div className="px-6 pb-28 pt-36 md:px-10 md:pt-44">
+    <div className="px-6 pb-28 pt-32 md:px-10 md:pt-40">
       <div className="mx-auto max-w-7xl">
         <header className="border-b border-rule pb-12">
           <Label>Au sommaire</Label>
@@ -102,13 +102,14 @@ function GalleriesContent() {
 
         {status === 'ready' && !isAuthenticated && (
           <aside className="mt-28 border-t border-rule pt-16 text-center">
-            <Label>Accès réservé</Label>
-            <p className="mx-auto mt-4 max-w-xl font-serif text-3xl">Certaines collections sont privées.</p>
+            <Label>Espace proches</Label>
+            <p className="mx-auto mt-4 max-w-xl font-serif text-3xl">Les photos de famille et d&apos;événements sont réservées à mes proches.</p>
+            <p className="mx-auto mt-4 max-w-md text-graphite">L&apos;accès se fait uniquement sur invitation.</p>
             <Link
               href="/login?redirect=/galleries"
               className="label-caps mt-10 inline-block border border-ink px-8 py-4 text-ink transition-colors hover:bg-ink hover:text-paper"
             >
-              Se connecter
+              Accéder à l&apos;espace proches
             </Link>
           </aside>
         )}

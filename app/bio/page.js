@@ -19,7 +19,7 @@ const SOCIAL_LINKS = [
 
 export default function BioPage() {
   return (
-    <div className="px-6 pb-24 pt-36 md:px-10 md:pt-44">
+    <div className="px-6 pb-24 pt-32 md:px-10 md:pt-40">
       <div className="mx-auto max-w-6xl">
         <header className="border-b border-rule pb-12">
           <Label>À propos</Label>

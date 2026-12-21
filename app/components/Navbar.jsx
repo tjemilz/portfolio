@@ -51,9 +51,9 @@ export default function Navbar() {
         isScrolled || isMenuOpen ? 'border-rule' : 'border-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10" aria-label="Navigation principale">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10" aria-label="Navigation principale">
         <Link href="/" className="shrink-0" aria-label="Still24, accueil">
-          <Image src="/logo.png" alt="Still24" width={357} height={200} className="h-11 w-auto" priority />
+          <Image src="/logo.png" alt="Still24" width={357} height={200} className="h-9 w-auto" priority />
         </Link>
 
         <ul className="hidden items-center gap-9 md:flex">
@@ -90,7 +90,7 @@ export default function Navbar() {
       </nav>
 
       {isMenuOpen && (
-        <div className="fade-in fixed inset-x-0 top-20 bottom-0 overflow-y-auto bg-paper px-6 pb-12 pt-10 md:hidden">
+        <div className="fade-in fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-paper px-6 pb-12 pt-10 md:hidden">
           <ul className="space-y-6">
             {links.map(({ href, label }) => (
               <li key={href}>

@@ -23,7 +23,7 @@ export default function PrivateGallery({ slug }) {
 
   if (state.status === 'loading') {
     return (
-      <div className="min-h-screen px-6 pt-36 md:px-10 md:pt-44">
+      <div className="min-h-screen px-6 pt-32 md:px-10 md:pt-40">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse text-center mb-16">
             <div className="h-16 w-80 bg-graphite/20 mx-auto" />
@@ -40,12 +40,12 @@ export default function PrivateGallery({ slug }) {
         <div className="text-center">
           <h1 className="mb-4 font-serif text-4xl">Galerie introuvable</h1>
           <p className="text-graphite mb-8">
-            Cette galerie n&apos;existe pas ou nécessite une connexion avec un compte autorisé.
+            Cette galerie n&apos;existe pas, ou elle est réservée à mes proches.
           </p>
           <div className="flex gap-4 justify-center">
             <Link href={`/login?redirect=/gallery/${encodeURIComponent(slug)}`}
                   className="label-caps bg-ink px-7 py-3.5 text-paper hover:bg-ink/85">
-              Se connecter
+              Espace proches
             </Link>
             <Link href="/galleries" className="label-caps border border-ink px-7 py-3.5 text-ink hover:bg-ink hover:text-paper">
               Toutes les galeries

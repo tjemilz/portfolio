@@ -70,7 +70,8 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
     };
   }, [enlarged]);
 
-  const hero = images[0];
+  // A landscape photo fills a wide screen without heavy cropping
+  const hero = images.find((i) => i.width && i.height && i.width >= i.height) || images[0];
   const total = images.length;
   const slide = images[current];
   const go = (step) => setCurrent((i) => (i + step + total) % total);
@@ -78,29 +79,33 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
 
   return (
     <div>
-      {/* Hero: one photograph in a paper passe-partout, framed by the logo's corners */}
-      <section className="px-6 pt-24 md:px-10 md:pt-28">
-        <div className="mx-auto max-w-[1600px]">
-          {hero ? (
-            <div className="frame relative h-[70svh] min-h-[360px] md:h-[calc(100svh-12rem)] text-ink [--frame-inset:-12px] [--frame-size:40px] md:[--frame-inset:-18px] md:[--frame-size:56px]">
-              <img
-                src={displayUrl(hero)}
-                srcSet={srcSet(hero)}
-                sizes="100vw"
-                alt={hero.title || "Photographie Still24"}
-                fetchPriority="high"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            </div>
-          ) : (
-            <div className="h-[70svh] min-h-[360px] bg-rule/40 md:h-[calc(100svh-12rem)]" />
-          )}
+      {/* Hero: one full-bleed photograph under the header, name set on the image */}
+      <section className="relative mt-16 h-[calc(100svh-4rem)] min-h-[480px] overflow-hidden bg-ink text-paper">
+        {hero && (
+          <img
+            src={displayUrl(hero)}
+            srcSet={srcSet(hero)}
+            sizes="100vw"
+            alt={hero.title || "Photographie d'Emilien Fourgnier"}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
+        <div className="frame absolute inset-0 text-paper [--frame-inset:20px] [--frame-size:36px] md:[--frame-inset:32px] md:[--frame-size:56px]" />
 
-          <div className="flex flex-col gap-6 py-8 md:flex-row md:items-end md:justify-between md:py-10">
-            <h1 className="font-serif text-4xl italic md:text-5xl">L&apos;instant, arrêté.</h1>
-            <Link href="/galleries" className="label-caps link-rule self-start text-ink md:self-auto">
-              Découvrir les collections
+        <div className="absolute inset-x-0 bottom-0 px-8 pb-12 md:px-16 md:pb-16">
+          <div className="mx-auto flex max-w-[1600px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="label-caps text-paper/80">Photographie</p>
+              <h1 className="mt-4 font-serif text-5xl leading-none md:text-8xl">Emilien Fourgnier</h1>
+              <p className="mt-5 font-serif text-xl italic text-paper/85 md:text-2xl">
+                Rue, noir et blanc, lieux abandonnés.
+              </p>
+            </div>
+            <Link href="/galleries" className="label-caps link-rule self-start text-paper md:self-auto">
+              Voir les collections
             </Link>
           </div>
         </div>
@@ -185,12 +190,13 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
         </section>
       )}
 
-      {/* Statement */}
+      {/* Statement, in the photographer's own words (from the bio) */}
       <section className="border-t border-rule px-6 py-28 md:px-10 md:py-40">
         <Reveal className="mx-auto max-w-3xl text-center">
           <blockquote className="font-serif text-3xl italic leading-snug md:text-5xl">
-            «&nbsp;Une image fixe, parmi les vingt-quatre qui font une seconde.&nbsp;»
+            «&nbsp;Je cherche à capturer la beauté de ce monde.&nbsp;»
           </blockquote>
+          <p className="label-caps mt-8 text-graphite">Emilien Fourgnier</p>
           <Link href="/bio" className="label-caps link-rule mt-12 inline-block text-ink">À propos</Link>
         </Reveal>
       </section>

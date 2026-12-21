@@ -25,27 +25,29 @@
   color-scheme: light;
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
-}
+/* Layered so utilities (text-paper on a heading…) override these defaults */
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-bodoni), Didot, "Bodoni 72", Georgia, serif;
-  font-weight: 500;
-  color: var(--color-ink);
-  letter-spacing: -0.01em;
-}
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-bodoni), Didot, "Bodoni 72", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
 
-::selection {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-}
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
 
-:focus-visible {
-  outline: 1px solid var(--color-rec);
-  outline-offset: 3px;
+  :focus-visible {
+    outline: 1px solid var(--color-rec);
+    outline-offset: 3px;
+  }
 }
 
 /* Form fields: white surface, thin rule, red only on focus */
@@ -100,7 +102,10 @@ option {
   top-right and bottom-left corners, like the logo.
 */
 /* Defaults live in var() fallbacks so [--frame-*:…] utility classes can override them */
-.frame { position: relative; }
+/* Layered so position utilities (absolute…) on the same element win */
+@layer components {
+  .frame { position: relative; }
+}
 .frame::before, .frame::after {
   content: "";
   position: absolute;
