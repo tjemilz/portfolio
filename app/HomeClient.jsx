@@ -163,7 +163,7 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
           />
         )}
         {/* Light shades at the top (transparent header) and bottom (text) only */}
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/55 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink/75 via-ink/30 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" />
         <div className="frame absolute inset-x-0 bottom-0 top-16 text-paper [--frame-weight:2px] [--frame-inset:20px] [--frame-size:36px] md:[--frame-inset:32px] md:[--frame-size:56px]" />
 
@@ -186,9 +186,9 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
         <nav id="sommaire" aria-label="Sommaire" className="scroll-mt-16 px-6 py-16 md:px-10 md:py-20">
           <div className="mx-auto max-w-7xl">
             <Label>Au sommaire</Label>
-            <ol className="mt-8 grid border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="mt-8 grid border-t border-ink/30 sm:grid-cols-2 lg:grid-cols-3">
               {spreads.map((spread, index) => (
-                <li key={spread.id} className="border-b border-rule">
+                <li key={spread.id} className="border-b border-ink/30">
                   <a href={`#${spread.id}`} className="group flex items-baseline gap-5 py-5 pr-6">
                     <span className="label-caps text-graphite">{pad(index + 2)}</span>
                     <span className="font-serif text-2xl transition-colors group-hover:text-graphite">{spread.title}</span>

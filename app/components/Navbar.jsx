@@ -50,7 +50,7 @@ export default function Navbar() {
 
   const overlay = isHome && !isScrolled && !isMenuOpen;
   const linkTone = (active) => {
-    if (overlay) return active ? 'text-paper' : 'text-paper/85 hover:text-paper';
+    if (overlay) return `font-semibold ${active ? 'text-paper' : 'text-paper/95 hover:text-paper'}`;
     return active ? 'text-ink' : 'text-graphite hover:text-ink';
   };
 
@@ -61,7 +61,8 @@ export default function Navbar() {
   ];
 
   let headerClass = 'bg-paper/95 backdrop-blur-sm border-transparent';
-  if (overlay) headerClass = 'bg-transparent border-transparent';
+  // Soft shadow keeps pale links readable on bright parts of the photo
+  if (overlay) headerClass = 'bg-transparent border-transparent [text-shadow:0_1px_10px_rgb(0_0_0/0.55)]';
   else if (isScrolled || isMenuOpen) headerClass = 'bg-paper/95 backdrop-blur-sm border-ink/15';
 
   return (

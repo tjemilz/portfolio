@@ -33,13 +33,13 @@ export default function UserMenu({ light = false }) {
 
   if (!isAuthenticated) {
     return (
-      <Link href="/login" className={`label-caps transition-colors ${light ? 'text-paper/85 hover:text-paper' : 'text-graphite hover:text-ink'}`}>
+      <Link href="/login" className={`label-caps transition-colors ${light ? 'font-semibold text-paper/95 hover:text-paper' : 'text-graphite hover:text-ink'}`}>
         Espace proches
       </Link>
     );
   }
 
-  const triggerClass = light ? 'text-paper/85 hover:text-paper' : 'text-graphite hover:text-ink';
+  const triggerClass = light ? 'font-semibold text-paper/95 hover:text-paper' : 'text-graphite hover:text-ink';
   const name = user?.username || user?.email?.split('@')[0];
 
   return (
