@@ -98,7 +98,7 @@ function Spread({ id, plan, label, title, description, meta, photos, href, rever
  * series, closing word. Data comes pre-rendered from the server (cached); it is
  * only fetched in the browser when the server could not reach the API.
  */
-export default function HomeClient({ initialImages = null, initialGalleries = null }) {
+export default function HomeClient({ initialImages = null, initialGalleries = null, heroId = null }) {
   const [images, setImages] = useState(initialImages || []);
   const [galleries, setGalleries] = useState(initialGalleries || []);
   const [enlarged, setEnlarged] = useState(null);
@@ -129,8 +129,9 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
     };
   }, [enlarged]);
 
-  // A landscape photo fills a wide screen without heavy cropping
-  const hero = images.find(isLandscape) || images[0];
+  // Drawn on the server (rotating cover); else a landscape photo, which fills a
+  // wide screen without heavy cropping
+  const hero = images.find((i) => i.id === heroId) || images.find(isLandscape) || images[0];
   const selection = images.filter((image) => image !== hero).slice(0, PREVIEW_COUNT);
 
   // Plan 01 is the cover; the spreads follow in order, then the closing word

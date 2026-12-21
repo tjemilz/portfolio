@@ -12,3 +12,14 @@ export function pickHomeGalleries(featured, publicByType) {
   all.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   return all.slice(0, 6);
 }
+
+/**
+ * Random cover photo, landscape preferred (it fills a wide screen). Called by the
+ * server page, whose cached HTML gives every visitor the same draw until it is rebuilt.
+ */
+export function drawCoverId(images) {
+  const all = Array.isArray(images) ? images : [];
+  const landscapes = all.filter((i) => i.width && i.height && i.width >= i.height);
+  const pool = landscapes.length > 0 ? landscapes : all;
+  return pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)].id : null;
+}

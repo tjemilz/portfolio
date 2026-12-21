@@ -1,5 +1,5 @@
 import HomeClient from './HomeClient';
-import { pickHomeGalleries, PREVIEW_COUNT } from './lib/home';
+import { drawCoverId, pickHomeGalleries, PREVIEW_COUNT } from './lib/home';
 import { getPublicApi } from './lib/server-api';
 
 // Cached HTML, regenerated at most every 5 minutes or when the backend notifies a change
@@ -23,5 +23,10 @@ export default async function Home() {
     }));
   }
 
-  return <HomeClient initialImages={apiReachable ? images ?? [] : null} initialGalleries={galleries} />;
+  // Runs once per regeneration of the cached page, so the cover rotates every 5 minutes at most
+  const heroId = drawCoverId(images);
+
+  return (
+    <HomeClient initialImages={apiReachable ? images ?? [] : null} initialGalleries={galleries} heroId={heroId} />
+  );
 }
