@@ -344,7 +344,7 @@ class PrintRequestViewSet(viewsets.ModelViewSet):
 def serve_secure_media(request, image_id):
     """
     Checks access, then lets Nginx stream the file through its internal location.
-    ?size=thumb|display serves a WebP variant; no size means the original, which is
+    ?size=thumb|display|large serves a WebP variant; no size means the original, which is
     only exposed when downloads are allowed (otherwise the display variant is served).
     """
     user = request.user
@@ -353,7 +353,8 @@ def serve_secure_media(request, image_id):
     size = request.query_params.get('size')
     if size is not None and size not in VARIANT_WIDTHS:
         raise Http404()
-    if size is None and not Image.objects.downloadable_by(user).filter(id=image.id).exists():
+    downloadable = Image.objects.downloadable_by(user).filter(id=image.id).exists()
+    if size is None and not downloadable:
         size = 'display'
 
     path = image.file.name
@@ -361,8 +362,12 @@ def serve_secure_media(request, image_id):
         variant = image.variant_name(size)
         if default_storage.exists(variant):
             path = variant
-        else:
+        elif downloadable:
             logger.warning("Missing %s variant for image %s, serving original", size, image.id)
+        else:
+            # The original (full size, EXIF/GPS) must never stand in for a missing variant
+            logger.warning("Missing %s variant for image %s", size, image.id)
+            raise Http404()
 
     # Shared caches (Cloudflare) may only keep variants of public images: their bytes
     # are the same for every visitor, unlike a size-less URL that depends on the user

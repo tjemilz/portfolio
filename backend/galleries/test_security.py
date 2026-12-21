@@ -109,6 +109,14 @@ class GallerySecurityTests(TestCase):
         self.assertEqual(client.post('/api/galleries/images/download_multiple/', too_many,
                                      format='json').status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_missing_variant_never_falls_back_to_locked_original(self):
+        default_storage.delete(self.locked_img.variant_name('large'))
+        res = APIClient().get(f'/api/media/secure/{self.locked_img.id}/?size=large')
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
+        res = APIClient().get(f'/api/media/secure/{self.locked_img.id}/?size=display')
+        self.assertIn('/variants/', res['X-Accel-Redirect'])
+
     def test_invalid_uuid_is_a_400_not_a_500(self):
         res = self.client_for(self.admin).post('/api/galleries/images/bulk_delete/',
                                                {'image_ids': ['nope']}, format='json')

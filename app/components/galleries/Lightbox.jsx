@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useCallback, useState } from 'react';
-import { displayUrl, downloadFile, downloadName, originalUrl, thumbUrl } from '../../lib/images';
+import { largeUrl, downloadFile, downloadName, originalUrl, thumbUrl } from '../../lib/images';
 import Image from 'next/image';
 
 /**
@@ -26,7 +26,7 @@ export default function Lightbox({
 
   // Lightbox shows the 1600 px variant; the original is only fetched for downloads
   const thumbnailUrl = thumbUrl(currentImage);
-  const imageUrl = displayUrl(currentImage);
+  const imageUrl = largeUrl(currentImage);
 
   // Reset loading state when image changes
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function Lightbox({
     const preloadImage = (index) => {
       if (index >= 0 && index < images.length) {
         const img = new window.Image();
-        const preloadUrl = displayUrl(images[index]);
+        const preloadUrl = largeUrl(images[index]);
         if (preloadUrl) img.src = preloadUrl;
       }
     };

@@ -1,7 +1,7 @@
 /**
  * Image URL helpers. The backend serves three versions of each photo through
- * /api/media/secure/<id>/: ?size=thumb (480 px WebP), ?size=display (1600 px WebP)
- * and the original (only when the gallery allows downloads).
+ * /api/media/secure/<id>/: ?size=thumb (480 px WebP), ?size=display (1600 px WebP),
+ * ?size=large (2560 px WebP) and the original (only when the gallery allows downloads).
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
@@ -24,8 +24,13 @@ export function originalUrl(image) {
   return base(image) || image.image_url || '';
 }
 
+export function largeUrl(image) {
+  const b = base(image);
+  return b ? `${b}?size=large` : displayUrl(image);
+}
+
 export function srcSet(image) {
-  return base(image) ? `${thumbUrl(image)} 480w, ${displayUrl(image)} 1600w` : undefined;
+  return base(image) ? `${thumbUrl(image)} 480w, ${displayUrl(image)} 1600w, ${largeUrl(image)} 2560w` : undefined;
 }
 
 export function coverUrl(gallery) {

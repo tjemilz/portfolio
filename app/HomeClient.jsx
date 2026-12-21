@@ -92,7 +92,8 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
+        {/* Shade only behind the text, so the photo keeps its contrast */}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" />
         <div className="frame absolute inset-0 text-paper [--frame-inset:20px] [--frame-size:36px] md:[--frame-inset:32px] md:[--frame-size:56px]" />
 
         <div className="absolute inset-x-0 bottom-0 px-8 pb-12 md:px-16 md:pb-16">
@@ -213,7 +214,7 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
             Fermer
           </button>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <img src={displayUrl(enlarged)} alt={enlarged.title || ""} className="max-h-[85vh] w-auto object-contain" />
+            <img src={displayUrl(enlarged)} srcSet={srcSet(enlarged)} sizes="100vw" alt={enlarged.title || ""} className="max-h-[85vh] w-auto object-contain" />
             {enlarged.title && <figcaption className="label-caps mt-5 text-center text-paper/70">{enlarged.title}</figcaption>}
           </figure>
         </div>

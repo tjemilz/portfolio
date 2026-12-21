@@ -1,5 +1,5 @@
 """
-Builds the WebP variants (thumb/display) of existing images.
+Builds the WebP variants (thumb/display/large) of existing images.
 """
 
 from django.core.files.storage import default_storage

@@ -21,7 +21,8 @@ logger = logging.getLogger(__name__)
 ALLOWED_FORMATS = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
 MAX_UPLOAD_BYTES = getattr(settings, 'IMAGE_MAX_UPLOAD_BYTES', 25 * 1024 * 1024)
 MAX_PIXELS = getattr(settings, 'IMAGE_MAX_PIXELS', 100_000_000)
-VARIANT_WIDTHS = {'thumb': 480, 'display': 1600}
+# 'large' feeds full-screen photos on wide or high-density screens
+VARIANT_WIDTHS = {'thumb': 480, 'display': 1600, 'large': 2560}
 
 # Pillow raises DecompressionBombError above twice this value
 PILImage.MAX_IMAGE_PIXELS = MAX_PIXELS
@@ -71,7 +72,7 @@ def generate_variants(image):
             variant = src.copy()
             variant.thumbnail((width, width * 4), PILImage.Resampling.LANCZOS)
             buf = io.BytesIO()
-            variant.save(buf, 'WEBP', quality=82, method=4)
+            variant.save(buf, 'WEBP', quality=86 if size == 'large' else 82, method=4)
             name = image.variant_name(size)
             if default_storage.exists(name):
                 default_storage.delete(name)
