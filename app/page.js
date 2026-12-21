@@ -1,5 +1,5 @@
 import HomeClient from './HomeClient';
-import { pickHomeGalleries } from './lib/home';
+import { pickHomeGalleries, PREVIEW_COUNT } from './lib/home';
 import { getPublicApi } from './lib/server-api';
 
 // Cached HTML, regenerated at most every 5 minutes or when the backend notifies a change
@@ -15,10 +15,13 @@ export default async function Home() {
   const apiReachable = featured !== null && publicByType !== null;
   const images = Array.isArray(bestOf) ? bestOf : bestOf?.notFound ? [] : null;
 
-  return (
-    <HomeClient
-      initialImages={apiReachable ? images ?? [] : null}
-      initialGalleries={apiReachable ? pickHomeGalleries(featured, publicByType) : null}
-    />
-  );
+  let galleries = null;
+  if (apiReachable) {
+    galleries = await Promise.all(pickHomeGalleries(featured, publicByType).map(async (gallery) => {
+      const photos = await getPublicApi(`/api/galleries/${encodeURIComponent(gallery.slug)}/images/`);
+      return { ...gallery, preview: Array.isArray(photos) ? photos.slice(0, PREVIEW_COUNT) : [] };
+    }));
+  }
+
+  return <HomeClient initialImages={apiReachable ? images ?? [] : null} initialGalleries={galleries} />;
 }

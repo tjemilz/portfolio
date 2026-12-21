@@ -25,6 +25,10 @@
   color-scheme: light;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 /* Layered so utilities (text-paper on a heading…) override these defaults */
 @layer base {
   body {
