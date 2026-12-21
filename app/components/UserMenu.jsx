@@ -7,7 +7,8 @@ import { useAuth } from '../providers/AuthProvider';
 
 const itemClass = 'block w-full px-5 py-2.5 text-left text-sm text-graphite transition-colors hover:bg-ink/[0.03] hover:text-ink';
 
-export default function UserMenu() {
+/** `light` is used while the header sits over the home cover photo. */
+export default function UserMenu({ light = false }) {
   const { user, isAuthenticated, logout, loading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
@@ -32,12 +33,13 @@ export default function UserMenu() {
 
   if (!isAuthenticated) {
     return (
-      <Link href="/login" className="label-caps text-graphite transition-colors hover:text-ink">
+      <Link href="/login" className={`label-caps transition-colors ${light ? 'text-paper/85 hover:text-paper' : 'text-graphite hover:text-ink'}`}>
         Espace proches
       </Link>
     );
   }
 
+  const triggerClass = light ? 'text-paper/85 hover:text-paper' : 'text-graphite hover:text-ink';
   const name = user?.username || user?.email?.split('@')[0];
 
   return (
@@ -46,7 +48,7 @@ export default function UserMenu() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="label-caps flex items-center gap-2 text-graphite transition-colors hover:text-ink"
+        className={`label-caps flex items-center gap-2 transition-colors ${triggerClass}`}
       >
         {name}
         <svg className={`h-3 w-3 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

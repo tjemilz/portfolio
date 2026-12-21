@@ -25,12 +25,21 @@ export default function Navbar() {
       .catch(() => setGalleries([]));
   }, []);
 
+  const isHome = pathname === '/';
+
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    // On the home page the header stays transparent until the cover photo
+    // (full height, capped at 1100 px) has scrolled out from under it
+    const threshold = () => (isHome ? Math.min(window.innerHeight, 1100) - 64 : 8);
+    const onScroll = () => setIsScrolled(window.scrollY > threshold());
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isHome]);
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -39,21 +48,27 @@ export default function Navbar() {
     return () => { document.body.style.overflow = previous; };
   }, [isMenuOpen]);
 
+  const overlay = isHome && !isScrolled && !isMenuOpen;
+  const linkTone = (active) => {
+    if (overlay) return active ? 'text-paper' : 'text-paper/85 hover:text-paper';
+    return active ? 'text-ink' : 'text-graphite hover:text-ink';
+  };
+
   const links = [
     ...galleries.map((g) => ({ href: `/gallery/${g.slug}`, label: g.name || g.title })),
     { href: '/galleries', label: 'Collections' },
     { href: '/bio', label: 'À propos' },
   ];
 
+  let headerClass = 'bg-paper/95 backdrop-blur-sm border-transparent';
+  if (overlay) headerClass = 'bg-transparent border-transparent';
+  else if (isScrolled || isMenuOpen) headerClass = 'bg-paper/95 backdrop-blur-sm border-ink/15';
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 bg-paper/95 backdrop-blur-sm border-b transition-colors duration-500 ${
-        isScrolled || isMenuOpen ? 'border-rule' : 'border-transparent'
-      }`}
-    >
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${headerClass}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10" aria-label="Navigation principale">
         <Link href="/" className="shrink-0" aria-label="Still24, accueil">
-          <Image src="/logo.png" alt="Still24" width={357} height={200} className="h-9 w-auto" priority />
+          <Image src={overlay ? '/logo-light.png' : '/logo.png'} alt="Still24" width={357} height={200} className="h-9 w-auto" priority />
         </Link>
 
         <ul className="hidden items-center gap-9 md:flex">
@@ -64,7 +79,7 @@ export default function Navbar() {
                 <Link
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative label-caps transition-colors duration-300 ${active ? 'text-ink' : 'text-graphite hover:text-ink'}`}
+                  className={`relative label-caps transition-colors duration-300 ${linkTone(active)}`}
                 >
                   {label}
                   {active && (
@@ -74,7 +89,7 @@ export default function Navbar() {
               </li>
             );
           })}
-          <li className="border-l border-rule pl-9"><UserMenu /></li>
+          <li className={`border-l pl-9 ${overlay ? 'border-paper/50' : 'border-ink/25'}`}><UserMenu light={overlay} /></li>
         </ul>
 
         <button
@@ -84,8 +99,8 @@ export default function Navbar() {
           aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
           aria-expanded={isMenuOpen}
         >
-          <span className={`absolute left-2 right-2 h-px bg-ink transition-transform duration-500 ${isMenuOpen ? 'top-1/2 rotate-45' : 'top-[16px]'}`} />
-          <span className={`absolute left-2 right-2 h-px bg-ink transition-transform duration-500 ${isMenuOpen ? 'top-1/2 -rotate-45' : 'top-[23px]'}`} />
+          <span className={`absolute left-2 right-2 h-[1.5px] transition-transform duration-500 ${overlay ? 'bg-paper' : 'bg-ink'} ${isMenuOpen ? 'top-1/2 rotate-45' : 'top-[16px]'}`} />
+          <span className={`absolute left-2 right-2 h-[1.5px] transition-transform duration-500 ${overlay ? 'bg-paper' : 'bg-ink'} ${isMenuOpen ? 'top-1/2 -rotate-45' : 'top-[23px]'}`} />
         </button>
       </nav>
 

@@ -149,8 +149,8 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
 
   return (
     <div>
-      {/* Cover: one full-bleed photograph under the header, name set on the image */}
-      <section className="relative mt-16 h-[calc(100svh-4rem)] max-h-[1100px] min-h-[480px] overflow-hidden bg-ink text-paper">
+      {/* Cover: one full-bleed photograph behind the transparent header, name set on the image */}
+      <section className="relative h-svh max-h-[1100px] min-h-[520px] overflow-hidden bg-ink text-paper">
         {hero && (
           <img
             src={displayUrl(hero)}
@@ -162,9 +162,10 @@ export default function HomeClient({ initialImages = null, initialGalleries = nu
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        {/* Shade only behind the text, so the photo keeps its contrast */}
+        {/* Light shades at the top (transparent header) and bottom (text) only */}
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/55 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" />
-        <div className="frame absolute inset-0 text-paper [--frame-inset:20px] [--frame-size:36px] md:[--frame-inset:32px] md:[--frame-size:56px]" />
+        <div className="frame absolute inset-x-0 bottom-0 top-16 text-paper [--frame-weight:2px] [--frame-inset:20px] [--frame-size:36px] md:[--frame-inset:32px] md:[--frame-size:56px]" />
 
         <div className="absolute inset-x-0 bottom-0 px-8 pb-12 md:px-16 md:pb-16">
           <div className="mx-auto flex max-w-[1600px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
